@@ -76,6 +76,14 @@
   '.wall .pol img,.wall .pol video{aspect-ratio:auto}' +
   '.lb{position:fixed;inset:0;z-index:120;background:rgba(5,5,5,.94);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;cursor:zoom-out}' +
   '.lb img,.lb video{max-width:100%;max-height:78vh;border-radius:4px}' +
+  /* voice notes */
+  '.vn{display:grid;gap:10px;width:min(520px,100%);margin:0 auto;text-align:left}' +
+  '.vn-i{display:flex;align-items:center;gap:14px;background:#0F0F10;border:1px solid rgba(242,237,228,.14);border-radius:16px;padding:12px 14px;opacity:0;transform:translateY(8px);animation:slUp .5s ease forwards}' +
+  '.vn-p{flex:none;width:48px;height:48px;border-radius:50%;border:0;background:#D4A848;color:#0b0904;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center}' +
+  '.vn-p.on{background:#F2EDE4}' +
+  '.vn-t{flex:1;min-width:0}.vn-t b{display:block;font-family:"Cormorant Garamond",Georgia,serif;font-weight:500;font-size:22px;line-height:1.2}' +
+  '.vn-t span{display:block;font-size:14px;color:#B3ADA4;margin-top:2px}' +
+  '.vn-bar{display:block;height:3px;border-radius:2px;background:rgba(242,237,228,.12);margin-top:8px;overflow:hidden}.vn-bar i{display:block;height:100%;width:0;background:#D4A848}' +
   '.lb p{font-family:"Cormorant Garamond",Georgia,serif;font-size:22px;margin-top:14px;text-align:center}' +
   /* wishes */
   '.ws{list-style:none;padding:0;margin:10px auto 0;max-width:520px;text-align:left}' +
@@ -306,6 +314,28 @@
       ctx.cleanup = function () { if (stream) stream.getTracks().forEach(function (t) { t.stop(); }); cancelAnimationFrame(raf); };
       return w;
     },
+    voices: function (c, ctx) {
+      var w = el('div', 'bx-mid');
+      w.innerHTML = '<h2 class="bx-h">' + esc(c.title || 'Voices for you') + '</h2>' + (c.line ? '<p class="bx-p" style="margin-bottom:18px">' + esc(c.line) + '</p>' : '');
+      var list = el('div', 'vn'), all = []; w.appendChild(list);
+      (c.items || []).forEach(function (it, k) {
+        var row = el('div', 'vn-i', '<button class="vn-p" aria-label="Play ' + esc(it.name || 'voice note') + '">▶</button><div class="vn-t"><b>' + esc(it.name || '') + '</b>' + (it.caption ? '<span>' + esc(it.caption) + '</span>' : '') + '<i class="vn-bar"><i></i></i></div>');
+        row.style.animationDelay = (0.15 * k) + 's'; list.appendChild(row);
+        var au = new Audio(), btn = row.querySelector('.vn-p'), bar = row.querySelector('.vn-bar i'); au.preload = 'auto'; all.push(au);
+        function set(on) { btn.textContent = on ? '❚❚' : '▶'; btn.classList.toggle('on', on); btn.setAttribute('aria-label', (on ? 'Pause ' : 'Play ') + (it.name || 'voice note')); }
+        ctx.asset(it.id).then(function (u) { au.src = u; }).catch(function () { btn.disabled = true; });
+        au.ontimeupdate = function () { if (au.duration) bar.style.width = (au.currentTime / au.duration * 100) + '%'; };
+        au.onended = function () { set(false); bar.style.width = '100%'; };
+        au.onpause = function () { set(false); }; au.onplay = function () { set(true); };
+        btn.onclick = function () {
+          if (!au.src) return;
+          if (au.paused) { all.forEach(function (o) { if (o !== au) o.pause(); }); if (au.ended) au.currentTime = 0; var p = au.play(); if (p && p.catch) p.catch(function () { }); }
+          else au.pause();
+        };
+      });
+      ctx.cleanup = function () { all.forEach(function (a) { a.pause(); }); };
+      return w;
+    },
     verse: function (c) {
       var w = el('div', 'bx-mid');
       w.innerHTML = '<p class="bx-mono" style="margin-bottom:26px">' + esc(c.kicker || 'A VERSE FOR THIS YEAR') + '</p><blockquote class="bx-serif vs-q">' + esc(c.text) + '</blockquote>' +
@@ -332,7 +362,7 @@
     end: function (c, ctx) {
       var w = el('div', 'bx-mid');
       w.innerHTML = '<p class="bx-script" style="font-size:clamp(54px,14vw,96px);line-height:1.1">' + esc(c.big || 'Happy birthday') + '</p><p class="bx-serif" style="font-size:26px;font-style:italic;margin:8px 0 22px">' + esc(c.line || '') + '</p>' +
-        '<p class="bx-p" style="margin-bottom:24px">' + esc(c.note || 'This letter stays in your studio, under Letters. Open it whenever you like.') + '</p><button class="bx-b gold" data-close>Close</button>';
+        '<p class="bx-p" style="margin-bottom:24px">' + esc(c.note || 'This letter stays in your studio, under Library. Open it whenever you like.') + '</p><button class="bx-b gold" data-close>Close</button>';
       w.querySelector('[data-close]').onclick = ctx.close;
       ctx.hideNext = true;
       return w;

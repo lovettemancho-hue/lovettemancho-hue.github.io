@@ -124,6 +124,36 @@ details.item .body{padding:16px 14px 4px}
 .env.sealed{filter:saturate(.6);cursor:default}
 .env.new{box-shadow:0 0 0 3px rgba(232,190,85,.25)}
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--surf2);border:1px solid var(--hair2);padding:10px 16px;border-radius:999px;font-size:14px;z-index:90;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.helper{display:flex;align-items:flex-start;gap:10px;font-size:13.5px;color:var(--faint);text-align:left;margin:2px 0 4px;cursor:pointer;line-height:1.4}
+.helper input{margin-top:2px;accent-color:var(--acc)}
+.htag{font-family:var(--mono);font-size:11px;letter-spacing:.06em;color:var(--gold);border:1px dashed rgba(232,190,85,.55);border-radius:999px;padding:3px 9px;margin-left:10px;white-space:nowrap}
+.chk{list-style:none;display:grid;gap:10px;margin-bottom:16px}
+.chk li{display:flex;gap:14px;align-items:flex-start;background:var(--field,#121214);border:1px solid var(--hair);border-radius:14px;padding:14px}
+.chk .ic{flex:none;width:26px;height:26px;border-radius:50%;border:1.5px solid var(--hair2);display:flex;align-items:center;justify-content:center;font-size:14px;color:var(--bg);margin-top:1px}
+.chk li.done .ic{background:var(--acc);border-color:var(--acc)}
+.chk li.done b{color:var(--dim)}
+.chk .tx{flex:1}
+.chk b{display:block;font-weight:600;font-size:15px;margin-bottom:2px}
+.chk p{font-size:13.5px;color:var(--dim);margin-bottom:10px}
+.chk .acts{display:flex;gap:8px;flex-wrap:wrap}
+.prog{display:flex;align-items:center;gap:12px;font-size:13px;color:var(--faint);margin-bottom:14px}
+.prog i{flex:1;height:4px;border-radius:2px;background:var(--hair2);overflow:hidden;display:block}
+.prog i b{display:block;height:100%;background:var(--acc)}
+.how details{border-top:1px solid var(--hair);padding:12px 0}
+.how details:last-child{margin-bottom:10px}
+.how summary{cursor:pointer;font-size:15px;color:var(--ink);list-style-position:outside}
+.how .a{color:var(--dim);font-size:14px;margin-top:8px;line-height:1.6}
+.how .a ol{margin:6px 0 0 18px;display:grid;gap:4px}
+.hint{font-size:13.5px;color:var(--faint);margin:-4px 0 14px}
+.sug{background:var(--surf);border:1px dashed var(--accb);border-radius:14px;padding:16px 16px 6px;margin-bottom:16px}
+.sug h3{font-size:15px;font-weight:600;margin-bottom:4px}
+.sug>p{font-size:13.5px;color:var(--dim);margin-bottom:12px}
+.sug .r{display:flex;gap:12px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;border-top:1px solid var(--hair);padding:12px 0}
+.sug .r b{font-weight:600}
+.sug .r span{display:block;font-size:13.5px;color:var(--dim);max-width:46ch}
+.sug .r small{display:block;font-family:var(--mono);font-size:11.5px;color:var(--faint);margin-top:3px}
+.sug .acts{display:flex;gap:8px;flex-wrap:wrap}
 .lib-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:34px 0 12px}
 .lib-h h3{font-family:var(--serif);font-weight:500;font-size:26px;line-height:1.15}
 .lib-h span{font-size:13px;color:var(--faint)}
@@ -179,6 +209,7 @@ ol.steps b{color:var(--ink);font-weight:600}
     <form id="lockForm" autocomplete="on">
       <input type="text" name="username" value="lovette" autocomplete="username" hidden>
       <div class="peek"><input id="pass" type="password" autocomplete="current-password" aria-label="Passphrase" placeholder="Passphrase" required><button type="button" id="peek">Show</button></div>
+      <label class="helper"><input type="checkbox" id="helper">I’m helping Lovette on my own device. Don’t remember this device.</label>
       <button class="btn gold" id="openBtn" type="submit">Open</button>
       <div class="lock-msg" id="lockMsg" role="status" aria-live="polite"></div>
     </form>
@@ -188,7 +219,7 @@ ol.steps b{color:var(--ink);font-weight:600}
 <div id="studio" hidden>
   <header class="bar">
     <div class="bar-in">
-      <div class="who"><span id="barLogo"></span>Studio</div>
+      <div class="who"><span id="barLogo"></span>Studio<span class="htag" id="htag" hidden>Helper mode</span></div>
       <nav class="tabs" role="tablist" id="tabs"></nav>
       <div class="savebar"><span id="saveState">Saved on this device</span><a class="btn small" href="index.html?data=draft" target="_blank" rel="noopener">Preview ↗</a></div>
     </div>
@@ -205,8 +236,11 @@ ol.steps b{color:var(--ink);font-weight:600}
 'use strict';
 var $=function(id){return document.getElementById(id);};
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
-function read(k){try{return localStorage.getItem(k);}catch(e){return null;}}
-function store(k,v){try{if(v==null)localStorage.removeItem(k);else localStorage.setItem(k,v);}catch(e){}}
+/* helper mode: someone else (FEmm) opens the studio on their own device. Nothing personal is kept there. */
+var HELPER=false,PASSKEPT=null,VOLATILE=/^lm-(draft|gh|owner|seen-|note-|wish-|g-)/;
+function box(k){try{return HELPER&&VOLATILE.test(k)?sessionStorage:localStorage;}catch(e){return null;}}
+function read(k){try{return box(k).getItem(k);}catch(e){return null;}}
+function store(k,v){try{var b=box(k);if(v==null)b.removeItem(k);else b.setItem(k,v);}catch(e){}}
 function clone(o){return JSON.parse(JSON.stringify(o));}
 function toast(msg){var t=document.createElement('div');t.className='toast';t.setAttribute('role','status');t.textContent=msg;document.body.appendChild(t);setTimeout(function(){t.remove();},2600);}
 
@@ -245,8 +279,11 @@ $('lockForm').onsubmit=function(e){
   e.preventDefault();
   var pass=$('pass').value;if(!pass)return;
   var m=$('lockMsg');m.className='lock-msg ok';m.textContent='Opening…';$('openBtn').disabled=true;
+  var helping=$('helper').checked;
   boot.then(function(){return Vault.unlock(KEYS,pass);}).then(function(ses){
-    SES=ses;store('lm-owner','1');
+    SES=ses;HELPER=helping;
+    if(HELPER){try{localStorage.removeItem('lm-owner');}catch(e){}$('htag').hidden=false;}
+    else{store('lm-owner','1');PASSKEPT=pass;}
     $('pass').value='';
     enter();
   }).catch(function(){
@@ -272,7 +309,7 @@ function enter(){
   TAB=(location.hash==='#letter'||location.hash==='#library'||due||unreadNotes().length)?'letters':'content';
   drawTabs();draw();
   var played=null;try{played=sessionStorage.getItem('lm-played-'+(due&&due.year));}catch(e){}
-  if(due&&played!=='1'){try{sessionStorage.setItem('lm-played-'+due.year,'1');}catch(e){}openLetter(due.year);}
+  if(due&&played!=='1'&&!HELPER){try{sessionStorage.setItem('lm-played-'+due.year,'1');}catch(e){}openLetter(due.year);}
 }
 
 /* ---------- letters ---------- */
@@ -310,6 +347,13 @@ function loadLetter(year){
   LOADED[year].catch(function(){delete LOADED[year];});
   return LOADED[year];
 }
+function sealWish(year,text){
+  return Vault.seal(SES.pubJwk,JSON.stringify({year:year,text:text,at:new Date().toISOString()})).then(function(bx){
+    NEWWISH={year:year,box:bx};store('lm-wish-'+year,JSON.stringify(bx));changed();
+    if(hasTok()){return publishFiles([{path:'vault/wishes/'+year+'.json',bytes:new TextEncoder().encode(JSON.stringify(bx)+'\n')}]).then(function(){NEWWISH=null;drawTabs();return 'SEALED AND SAVED. SEE YOU NEXT YEAR.';},function(){return 'SEALED. PUBLISH IT FROM STUDIO TO KEEP IT.';});}
+    return 'SEALED. PUBLISH IT FROM STUDIO TO KEEP IT.';
+  });
+}
 function openLetter(year){
   var L=LETTERS.filter(function(x){return x.year===year;})[0];if(!L)return;
   var st=letterState(L);if(!st.open){toast('This one opens in '+fmtLeft(st.left)+'.');return;}
@@ -320,11 +364,13 @@ function openLetter(year){
     lastWish(year).then(function(lw){
       window.Birthday.play($('exp'),man,asset,{
         lastWish:lw,
-        onWish:function(text){return Vault.seal(SES.pubJwk,JSON.stringify({year:year,text:text,at:new Date().toISOString()})).then(function(bx){
-          NEWWISH={year:year,box:bx};store('lm-wish-'+year,JSON.stringify(bx));changed();
-          if(hasTok()){return publishFiles([{path:'vault/wishes/'+year+'.json',bytes:new TextEncoder().encode(JSON.stringify(bx)+'\n')}]).then(function(){NEWWISH=null;drawTabs();return 'SEALED AND SAVED. SEE YOU NEXT YEAR.';},function(){return 'SEALED. PUBLISH IT FROM STUDIO TO KEEP IT.';});}
-          return 'SEALED. PUBLISH IT FROM STUDIO TO KEEP IT.';
-        });},
+        onWish:function(text){
+          if(HELPER)return Promise.resolve('HELPER MODE: NOTHING WAS SAVED.');
+          return wishBox(year).then(function(had){
+            if(had&&!confirm('You already sealed a wish this year. Replace it with this one?'))return 'YOUR FIRST WISH IS STILL THE ONE KEPT.';
+            return sealWish(year,text);
+          });
+        },
         onClose:function(){if(TAB==='letters'||TAB==='publish')draw();}
       });
     });
@@ -432,9 +478,9 @@ function libraryPane(){
 
 /* ---------- tabs ---------- */
 function drawTabs(){
-  var tabs=[['letters','Library'],['content','Content'],['look','Look'],['publish','Publish'],['settings','Settings']];
+  var tabs=[['letters','Library'],['content','Content'],['look','Look'],['publish','Publish'],['guide','Guide'],['settings','Settings']];
   $('tabs').innerHTML=tabs.map(function(t){
-    var pip=(t[0]==='letters'&&(unseen()||unreadNotes().length>0))||(t[0]==='publish'&&dirty());
+    var pip=(t[0]==='letters'&&(unseen()||unreadNotes().length>0))||(t[0]==='publish'&&dirty())||(t[0]==='guide'&&!HELPER&&read('lm-g-seen')!=='1');
     return '<button role="tab" aria-selected="'+(TAB===t[0])+'" data-tab="'+t[0]+'">'+t[1]+(pip?'<i class="pip" aria-hidden="true"></i>':'')+'</button>';
   }).join('');
 }
@@ -445,7 +491,10 @@ function draw(){
   else if(TAB==='content'){p.innerHTML=contentPane();var cur=p.querySelector('.side [aria-current=true]');if(cur&&cur.scrollIntoView)cur.scrollIntoView({block:'nearest',inline:'center'});}
   else if(TAB==='look')p.innerHTML=lookPane();
   else if(TAB==='publish')p.innerHTML=publishPane();
+  else if(TAB==='guide'){p.innerHTML=guidePane();if(read('lm-g-seen')!=='1'){store('lm-g-seen','1');drawTabs();}}
   else p.innerHTML=settingsPane();
+  if(TAB==='look')store('lm-g-look','1');
+  if(TAB==='content'&&SECTION==='projects')fillRepos();
 }
 
 /* ---------- draft ---------- */
@@ -530,7 +579,7 @@ var SEC={
     }).join('')+'<button class="btn" data-act="add" data-list="research.items">+ Add an interest</button>';
   },
   projects:function(){
-    return (D.projects||[]).map(function(p,i,a){
+    return '<p class="hint">Tap a project to edit it. ↑ ↓ change the order, ✕ removes it. Tick which view shows each one.</p><div id="ghSug"></div>'+(D.projects||[]).map(function(p,i,a){
       var b='projects.'+i;
       return '<details class="item"'+(p.todo?' open':'')+'><summary>'+(p.todo?'<i class="dotg"></i>':'')+'<span class="t">'+esc(p.title||'New project')+'</span><span class="s">'+esc(p.period||'')+'</span>'+itemCtl('projects',i,a.length)+'</summary><div class="body">'+todo(b)+
         '<div class="two">'+F(b+'.title','Title')+F(b+'.subtitle','Subtitle')+F(b+'.kind','Type','text','',{ph:'Personal project'})+F(b+'.status','Status','text','',{ph:'In production'})+F(b+'.period','When','text','',{ph:'2026 – present'})+F(b+'.category','Category label')+'</div>'+
@@ -689,7 +738,7 @@ function publish(){
   logp('Publishing to '+r.owner+'/'+r.repo+' ('+r.branch+')…');
   filesToPublish().then(function(f){files=f;return publishFiles(files,logp);}).then(function(){
       D.meta.portrait=files[0].data.meta.portrait;PUB=clone(D);NEWKEYS=null;NEWWISH=null;store('lm-draft',null);
-      logp('Done. The live site updates in about a minute.');toast('Published');drawTabs();
+      logp('Done. The live site updates in about a minute.');toast('Published');store('lm-g-pub','1');drawTabs();
       $('saveState').textContent='Saved on this device';
   }).catch(function(e){logp('✕ '+e.message);logp('Nothing after this line was published.');});
 }
@@ -713,12 +762,114 @@ function download(){
 }
 
 /* ---------- settings ---------- */
+/* ---------- guide ---------- */
+function missingCount(){
+  var n=0;
+  (D.experience||[]).forEach(function(e){if(!e.end||e.todo)n++;});
+  (D.education||[]).forEach(function(e){if(!e.start||e.todo)n++;});
+  (D.projects||[]).forEach(function(p){if(p.todo)n++;});
+  return n;
+}
+function firstTodoSection(){return ['experience','education','projects'].filter(sectionHasTodo)[0]||'experience';}
+function canSavePass(){return !!(window.PasswordCredential&&navigator.credentials&&PASSKEPT);}
+function savePass(){
+  if(!canSavePass()){toast('This browser can’t save it from here. See the steps below.');return;}
+  try{
+    var c=new PasswordCredential({id:'lovette',password:PASSKEPT,name:'Lovette · Studio'});
+    navigator.credentials.store(c).then(function(){store('lm-g-pw','1');toast('If Chrome asked, tap Save. It fills it in next time.');draw();},function(){toast('That didn’t work. Try the steps below.');});
+  }catch(e){toast('That didn’t work. Try the steps below.');}
+}
+function guidePane(){
+  var miss=missingCount(),pend=changes().length;
+  var items=[
+    {k:'pw',done:read('lm-g-pw')==='1',t:'Save your passphrase',p:'Keep it in Google Password Manager so your phone fills it in for you. Only you can see it there.',
+      acts:(canSavePass()?'<button class="btn small gold" data-act="g-save">Save it to Google</button>':'')+'<button class="btn small" data-act="g-mark" data-k="pw">I’ve saved it</button>'},
+    {k:'dates',done:miss===0,t:'Fill in the missing dates',p:miss?miss+(miss===1?' thing from your CV is':' things from your CV are')+' still missing, like an end date. Each one has a gold dot in Content.':'All your dates are in.',
+      acts:miss?'<button class="btn small" data-act="g-go" data-tab="content" data-gsec="'+firstTodoSection()+'">Show me</button>':''},
+    {k:'proj',done:read('lm-g-proj')==='1',t:'Add your newest projects',p:'Projects on your GitHub that aren’t on your site yet (like haunted-honeypot) wait at the top of Projects, ready to add in one tap.',
+      acts:'<button class="btn small" data-act="g-go" data-tab="content" data-gsec="projects">Show me</button><button class="btn small" data-act="g-mark" data-k="proj">Done</button>'},
+    {k:'look',done:read('lm-g-look')==='1',t:'Make it look like you',p:'Pick your colours, your logo and how each month decorates the page.',
+      acts:'<button class="btn small" data-act="g-go" data-tab="look">Open Look</button>'},
+    {k:'pub',done:read('lm-g-pub')==='1'&&!pend,t:'Publish your changes',p:pend?'You have changes that only this device can see. Check them with Preview ↗ at the top, then publish.':'Nothing goes live until you publish. It takes about a minute.',
+      acts:'<button class="btn small" data-act="g-go" data-tab="publish">Open Publish</button>'},
+    {k:'ics',done:read('lm-g-ics')==='1',t:'Get a nudge every birthday',p:'A calendar reminder at midnight on your birthday, so you never miss a letter.',
+      acts:'<a class="btn small" data-act="g-ics" href="'+icsHref()+'" download="birthday-letter-reminder.ics">Add to my calendar</a>'}
+  ];
+  var done=items.filter(function(x){return x.done;}).length;
+  var h='<div class="pane-h"><h2>Guide</h2><p>Your studio, step by step. Go at your own pace; nothing here is urgent.</p></div>';
+  h+='<div class="panel"><h3>Start here</h3><div class="prog"><span>'+done+' of '+items.length+' done</span><i><b style="width:'+Math.round(done/items.length*100)+'%"></b></i></div><ul class="chk">'+items.map(function(x){
+    return '<li class="'+(x.done?'done':'')+'"><span class="ic" aria-hidden="true">'+(x.done?'✓':'')+'</span><div class="tx"><b>'+esc(x.t)+(x.done?'<span class="sr-only"> (done)</span>':'')+'</b><p>'+esc(x.p)+'</p><div class="acts">'+x.acts+'</div></div></li>';
+  }).join('')+'</ul></div>';
+  var how=[
+    ['Save your passphrase on any phone','<ol><li><b>Android (Chrome):</b> tap “Save it to Google” above, or tap Save when Chrome offers after you open the studio.</li><li><b>iPhone:</b> tap Save when Safari offers. Or open Settings → Passwords → + and add <span class="mono">'+esc(location.hostname)+'</span>.</li><li><b>Laptop:</b> Chrome offers to save it after you open the studio. It syncs to your phone through your Google account.</li></ol>'],
+    ['Add a project','<ol><li>Content → Projects.</li><li>Projects from your GitHub show at the top. Tap <b>Add to my site</b>, or <b>+ Add a project</b> at the bottom to write one yourself.</li><li>Check the summary, add a few details, and tick which view shows it.</li><li>Publish.</li></ol>'],
+    ['Edit, move or remove anything','Open any item to edit it. ↑ ↓ change the order, ✕ removes it. Every change saves on this device straight away, and nothing goes live until you publish.'],
+    ['Show or hide your phone number','Content → Profile → “Show my phone number on the site”. While it’s hidden, visitors get a button that emails you instead, and the number stays locked with your passphrase.'],
+    ['Hide your CGPA or other highlights','Content → Highlights. Untick a view, or tick “Hide this one everywhere”.'],
+    ['Change colours, logo and monthly looks','Look tab. Each month has a few looks; your site picks one each year. Tap looks to choose which ones it picks from, pin one, or turn a month off.'],
+    ['See it before it’s live','Tap <b>Preview ↗</b> at the top. It opens your site with your unpublished changes, only on this device.'],
+    ['Publish','Publish tab → <b>Publish now</b>. Your live site updates in about a minute. If it ever says the publishing key expired, the same page shows how to connect a new one.'],
+    ['Read FEmm’s notes and letters','Library. New ones have a gold mark. On your own phone, your site shows a small envelope when one is waiting.'],
+    ['Open your studio on another phone or laptop','Go to <span class="mono">'+esc(location.hostname)+'/studio.html</span> and type your passphrase. Everything works there too, publishing included.'],
+    ['Get back here quickly','On your site, tap your logo five times quickly.'],
+    ['Let someone help you','They open your studio on their own device and tick “I’m helping Lovette” before typing your passphrase. Their device isn’t marked as yours, nothing is kept on it, and they can’t touch your wishes.'],
+    ['Change your passphrase','Settings. Your letters and notes stay readable with the new one. Anyone you’ve shared the old one with won’t be able to open your studio any more.']
+  ];
+  h+='<div class="panel how"><h3>How do I…</h3>'+how.map(function(x){return '<details><summary>'+esc(x[0])+'</summary><div class="a">'+x[1]+'</div></details>';}).join('')+'</div>';
+  return h;
+}
+/* ---------- projects from GitHub ---------- */
+var REPOS=null;
+function ghUser(){var m=/github\.com\/([^\/?#]+)/i.exec((D&&D.meta.github)||'');return m?m[1]:repoGuess().owner;}
+function hiddenRepos(){try{return JSON.parse(read('lm-hide-repos')||'[]');}catch(e){return [];}}
+function norm(x){return String(x||'').toLowerCase().replace(/[^a-z0-9]/g,'');}
+function loadRepos(){
+  if(REPOS)return Promise.resolve(REPOS);
+  var u=ghUser();if(!u)return Promise.resolve([]);
+  return fetch('https://api.github.com/users/'+encodeURIComponent(u)+'/repos?per_page=100&sort=pushed',{headers:{'Accept':'application/vnd.github+json'}})
+    .then(function(r){return r.ok?r.json():[];}).then(function(list){
+      var site=norm(repoGuess().repo);
+      REPOS=(Array.isArray(list)?list:[]).filter(function(r){return !r.fork&&!r.archived&&norm(r.name)!==site&&norm(r.name)!==norm(u);});
+      return REPOS;
+    }).catch(function(){return [];});
+}
+function onSite(r){
+  var url=String(r.html_url||'').toLowerCase(),nm=norm(r.name);
+  return (D.projects||[]).some(function(p){
+    var l=String(p.link||'').toLowerCase().replace(/\/+$/,'');
+    return p.repo===r.name||(l&&(l===url||l.indexOf(url+'/')===0))||(nm.length>3&&(norm(p.title)===nm||norm(p.id)===nm));
+  });
+}
+function prettyName(n){return String(n).replace(/[-_.]+/g,' ').trim().split(/\s+/).map(function(w){return /^(ai|ml|api|iot|ui|ux|ctf)$/i.test(w)?w.toUpperCase():w.charAt(0).toUpperCase()+w.slice(1);}).join(' ');}
+function fillRepos(){
+  var slot=$('ghSug');if(!slot)return;
+  loadRepos().then(function(list){
+    slot=$('ghSug');if(!slot)return;
+    var hid=hiddenRepos(),fresh=list.filter(function(r){return !onSite(r)&&hid.indexOf(r.name)<0;});
+    if(!fresh.length){slot.innerHTML='';return;}
+    slot.innerHTML='<div class="sug"><h3>From your GitHub</h3><p>Public projects that aren’t on your site yet. Add one and it opens below with the basics filled in, so you can check the wording.</p>'+fresh.slice(0,6).map(function(r){
+      return '<div class="r"><div><b>'+esc(prettyName(r.name))+'</b>'+(r.description?'<span>'+esc(r.description)+'</span>':'')+'<small>'+esc([r.language,'updated '+fmtDay(r.pushed_at||r.updated_at)].filter(Boolean).join(' · '))+'</small></div>'+
+        '<div class="acts"><button class="btn small gold" data-act="addrepo" data-name="'+esc(r.name)+'">Add to my site</button><button class="btn small" data-act="hiderepo" data-name="'+esc(r.name)+'">Not this one</button></div></div>';
+    }).join('')+'</div>';
+  });
+}
+function addRepo(name){
+  var r=(REPOS||[]).filter(function(x){return x.name===name;})[0];if(!r)return;
+  var id='p'+Date.now().toString(36);
+  var p={id:id,title:prettyName(r.name),subtitle:'',kind:'Personal project',status:'',period:String(r.created_at||'').slice(0,4),category:'',summary:r.description||'',bullets:[],
+    stack:[r.language].concat(r.topics||[]).filter(Boolean).slice(0,6),link:r.homepage||r.html_url,linkLabel:r.homepage?'Live site':'Code on GitHub',repo:r.name,
+    todo:'Added from GitHub. Check the summary, add two or three details about what you built, then choose which view shows it.'};
+  D.projects=(D.projects||[]);D.projects.unshift(p);
+  if(D.lenses&&D.lenses.work){D.lenses.work.projects=D.lenses.work.projects||[];D.lenses.work.projects.unshift(id);}
+  changed(true);toast('Added. Check it below, then publish.');
+  var first=document.querySelector('#pane details.item');if(first&&first.scrollIntoView)first.scrollIntoView({block:'start',behavior:'smooth'});
+}
 function settingsPane(){
   return '<div class="pane-h"><h2>Settings</h2></div>'+
   '<div class="panel"><h3>Change your passphrase</h3><p style="color:var(--dim);font-size:14px;margin-bottom:14px">Your letters stay readable with the new one. Use four or more words you’ll remember; it can’t be recovered if you forget it.</p>'+
     '<label class="f"><span>New passphrase</span><input id="np1" type="password" autocomplete="new-password"></label><label class="f"><span>Type it again</span><input id="np2" type="password" autocomplete="new-password"></label><div class="lock-msg" id="npMsg"></div>'+
     '<button class="btn gold" data-act="newpass" style="margin-bottom:16px">Set new passphrase</button>'+(NEWKEYS?'<div class="note"><span>New passphrase ready. Publish to make it the one that opens the door.</span></div>':'')+'</div>'+
-  '<div class="panel"><h3>This device</h3><p style="color:var(--dim);font-size:14px;margin-bottom:14px">This device knows it’s yours, so on your birthday a small envelope appears on your public page. Visitors never see it.</p>'+
+  '<div class="panel"><h3>This device</h3><p style="color:var(--dim);font-size:14px;margin-bottom:14px">'+(HELPER?'Helper mode: this device isn’t marked as Lovette’s, and nothing here is kept after you lock the studio or close the tab.':'This device knows it’s yours, so when a letter or note is waiting, a small envelope appears on your public page. Visitors never see it.')+'</p>'+
     '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px"><button class="btn" data-act="lock">Lock the studio</button><button class="btn danger" data-act="forget">Forget this device</button></div>'+
     '<p style="color:var(--faint);font-size:13px;margin-bottom:16px">Way back in: tap the logo on your site five times quickly, or open <span class="mono">/studio.html</span>.</p></div>';
 }
@@ -754,6 +905,12 @@ $('pane').addEventListener('click',function(e){
   if(b.closest('summary'))e.preventDefault();
   if(a==='letter'){openLetter(+b.dataset.year);return;}
   if(a==='note'){showNote(b.dataset.id);return;}
+  if(a==='addrepo'){addRepo(b.dataset.name);return;}
+  if(a==='hiderepo'){var hr=hiddenRepos();hr.push(b.dataset.name);store('lm-hide-repos',JSON.stringify(hr));fillRepos();return;}
+  if(a==='g-save'){savePass();return;}
+  if(a==='g-mark'){store('lm-g-'+b.dataset.k,'1');draw();return;}
+  if(a==='g-go'){TAB=b.dataset.tab;if(b.dataset.gsec)SECTION=b.dataset.gsec;drawTabs();draw();window.scrollTo(0,0);return;}
+  if(a==='g-ics'){store('lm-g-ics','1');setTimeout(draw,300);}
   if(a==='wish'){showWish(+b.dataset.year);return;}
   if(a==='card'){showCard(+b.dataset.year);return;}
   if(a==='todo'){var o=get(b.dataset.path);delete o.todo;changed(true);return;}
@@ -789,7 +946,7 @@ $('pane').addEventListener('click',function(e){
     if(p1!==p2){msg.textContent='The two don’t match.';return;}
     msg.className='lock-msg ok';msg.textContent='Locking…';
     Vault.changePass(SES,p1).then(function(k){NEWKEYS=k;msg.textContent='';changed(true);toast('Ready. Publish to switch to the new passphrase.');});return;}
-  if(a==='lock'){location.reload();return;}
+  if(a==='lock'){if(HELPER){try{Object.keys(sessionStorage).forEach(function(k){if(VOLATILE.test(k))sessionStorage.removeItem(k);});}catch(e){}}location.reload();return;}
   if(a==='forget'){if(!confirm('Forget this device? You’ll stay able to log in with your passphrase.'))return;store('lm-owner',null);store('lm-gh',null);store('lm-draft',null);location.reload();return;}
 });
 window.addEventListener('beforeunload',function(e){if(NEWKEYS||NEWWISH){e.preventDefault();e.returnValue='';}});

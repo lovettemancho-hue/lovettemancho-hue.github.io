@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Letter writer</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#050505">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/fonts.css">
+<style>
+:root{--bg:#050505;--surf:#0F0F10;--surf2:#1A1A1C;--field:#121214;--ink:#F2EDE4;--dim:#B3ADA4;--faint:#959087;--acc:#D4A848;--gold:#E8BE55;
+--hair:rgba(242,237,228,.10);--hair2:rgba(242,237,228,.18);--accd:rgba(212,168,72,.13);--accb:rgba(212,168,72,.38);--bad:#F08A7A;--ok:#6FCF8E;
+--serif:'Cormorant Garamond',Georgia,serif;--sans:'DM Sans',system-ui,sans-serif;--mono:'JetBrains Mono',ui-monospace,monospace;color-scheme:dark}
+*{margin:0;padding:0;box-sizing:border-box;min-width:0}
+html,body{background:var(--bg);color:var(--ink);font:15px/1.55 var(--sans);-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+a{color:var(--acc)}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px;border-radius:6px}
+[hidden]{display:none!important}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px;padding:8px 18px;border-radius:999px;border:1px solid var(--hair2);font-size:14.5px;color:var(--ink);text-decoration:none;cursor:pointer;transition:background .15s;white-space:nowrap}
+.btn:hover{background:var(--surf2)}
+.btn.gold{background:var(--acc);border-color:var(--acc);color:#0b0904;font-weight:600}
+.btn.gold:hover{filter:brightness(1.06);background:var(--acc)}
+.btn.small{min-height:32px;padding:4px 12px;font-size:13px}
+.btn.icon{min-height:32px;width:32px;padding:0;font-size:14px}
+.btn.danger{color:var(--bad);border-color:rgba(240,138,122,.35)}
+.btn[disabled]{opacity:.5;cursor:default}
+input,textarea,select{width:100%;background:var(--field);color:var(--ink);border:1px solid var(--hair2);border-radius:10px;padding:10px 12px;font:16px/1.45 var(--sans)}
+textarea{resize:vertical}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--accb);box-shadow:0 0 0 3px var(--accd)}
+label.f{display:block;margin-bottom:14px}
+label.f>span{display:block;font-size:13px;color:var(--dim);margin-bottom:6px}
+.wrap{max-width:760px;margin:0 auto;padding:26px 18px 90px}
+header{display:flex;align-items:center;gap:14px;margin-bottom:22px}
+header svg{width:52px;height:52px;flex:none;overflow:visible}
+header h1{font-family:var(--serif);font-weight:500;font-size:38px;line-height:1}
+header p{color:var(--dim);font-size:14px;margin-top:4px}
+.nav{display:flex;gap:16px;font-size:14px;margin-bottom:18px}
+.panel{background:var(--surf);border:1px solid var(--hair);border-radius:16px;padding:18px 18px 4px;margin-bottom:16px}
+.panel h2{font-size:16px;font-weight:600;margin-bottom:10px}
+.sub{color:var(--dim);font-size:14px;margin-bottom:14px}
+.note{background:var(--accd);border:1px solid var(--accb);border-radius:12px;padding:12px 14px;font-size:14px;margin-bottom:16px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.drafts{display:grid;gap:10px;margin-bottom:14px}
+.drafts .d{display:flex;align-items:center;gap:14px;justify-content:space-between;flex-wrap:wrap;background:var(--field);border:1px solid var(--hair);border-radius:12px;padding:12px 14px}
+.drafts b{font-family:var(--serif);font-size:26px;font-weight:500;margin-right:10px}
+.drafts span{color:var(--dim);font-size:13.5px}
+.top{position:sticky;top:0;z-index:20;background:rgba(5,5,5,.92);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--hair);margin:0 -18px 16px;padding:12px 18px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.top h2{font-family:var(--serif);font-weight:500;font-size:28px;line-height:1;margin-right:auto}
+.top small{display:block;font-family:var(--sans);font-size:12.5px;color:var(--faint);margin-top:4px}
+.saved{font-size:12.5px;color:var(--faint)}
+.ch{background:var(--surf);border:1px solid var(--hair);border-radius:14px;margin-bottom:10px}
+.ch>summary{list-style:none;display:flex;align-items:center;gap:10px;padding:12px 12px 12px 16px;cursor:pointer}
+.ch>summary::-webkit-details-marker{display:none}
+.ch .n{font-family:var(--mono);font-size:12px;color:var(--faint);width:22px}
+.ch .t{font-weight:600;flex:1}
+.ch .t i{display:block;font-style:normal;font-weight:400;font-size:13px;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ch .warn{width:8px;height:8px;border-radius:50%;background:var(--gold);flex:none}
+.ch .body{padding:4px 16px 6px;border-top:1px solid var(--hair)}
+.ch .about{font-size:13.5px;color:var(--faint);margin:12px 0 14px}
+.media{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.media .ph{width:96px;height:96px;border-radius:10px;background:var(--field);border:1px dashed var(--hair2);display:flex;align-items:center;justify-content:center;color:var(--faint);font-size:12px;text-align:center;overflow:hidden;flex:none}
+.media .ph img,.media .ph video{width:100%;height:100%;object-fit:cover}
+.media>span{display:block;font-size:13px;color:var(--dim);width:100%;margin-bottom:-4px}
+.pick{position:relative;overflow:hidden}
+.pick input{position:absolute;inset:0;opacity:0;cursor:pointer;font-size:0}
+.gal{display:grid;gap:10px;margin-bottom:12px}
+.gal .it{display:flex;gap:10px;align-items:center;background:var(--field);border:1px solid var(--hair);border-radius:12px;padding:8px}
+.gal .it .ph{width:64px;height:64px;border-radius:8px;overflow:hidden;flex:none;background:var(--bg)}
+.gal .it .ph img,.gal .it .ph video{width:100%;height:100%;object-fit:cover}
+.gal .it .cap{flex:1;display:grid;gap:6px}
+.gal .it input{padding:8px 10px;font-size:15px}
+.gal .it audio{width:100%;height:36px}
+.gal .ctl{display:flex;gap:4px;flex-direction:column}
+.add{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:16px 0}
+.add select{max-width:280px}
+.foot{display:flex;gap:10px;flex-wrap:wrap;border-top:1px solid var(--hair);padding-top:16px;margin-top:22px}
+.msg{min-height:20px;font-size:14px;color:var(--dim);margin-bottom:12px}
+.msg.bad{color:var(--bad)}
+.modal{position:fixed;inset:0;z-index:90;background:rgba(5,5,5,.9);display:flex;align-items:center;justify-content:center;padding:20px}
+.modal .box{background:var(--surf);border:1px solid var(--hair2);border-radius:16px;padding:22px;max-width:440px;width:100%}
+.modal h3{font-family:var(--serif);font-weight:500;font-size:26px;margin-bottom:8px}
+.modal p{color:var(--dim);font-size:14px;margin-bottom:14px}
+.bar{height:6px;border-radius:3px;background:var(--hair2);overflow:hidden;margin-bottom:12px}.bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .3s}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--surf2);border:1px solid var(--hair2);padding:10px 16px;border-radius:999px;font-size:14px;z-index:130;box-shadow:0 10px 30px rgba(0,0,0,.5);max-width:90vw;text-align:center}
+@media (max-width:560px){.two{grid-template-columns:1fr}header h1{font-size:32px}.top h2{font-size:24px;width:100%}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <span id="logo"></span>
+    <div><h1>Letter writer</h1><p>Birthday letters for Lovette. Sealed so only her passphrase opens them.</p></div>
+  </header>
+  <nav class="nav"><a href="letterbox.html">← Letterbox (notes)</a></nav>
+
+  <div id="connNote" class="note" hidden>You can write and preview here any time. To publish, connect this device once in the <a href="letterbox.html">Letterbox</a>.</div>
+
+  <section id="home">
+    <div class="panel">
+      <h2>Your letters</h2>
+      <p class="sub">Drafts live on this device until you publish. Published letters stay here too, so you can rewatch them.</p>
+      <div class="drafts" id="drafts"></div>
+      <div class="row" id="startRow"></div>
+    </div>
+    <div class="panel">
+      <h2>Bring a letter from another device</h2>
+      <p class="sub">On the old device, open the letter and tap “Download a backup”. Then pick that file here.</p>
+      <div class="row"><label class="btn pick">Restore from a backup<input type="file" id="restore" accept=".json,application/json"></label></div>
+    </div>
+  </section>
+
+  <section id="editor" hidden>
+    <div class="top">
+      <h2 id="edTitle">2027 letter<small id="edSub"></small></h2>
+      <span class="saved" id="saved"></span>
+      <button class="btn small" id="previewBtn">Preview</button>
+      <button class="btn small gold" id="publishBtn">Seal and publish</button>
+    </div>
+    <div class="panel">
+      <div class="two">
+        <label class="f"><span>She turns</span><input id="age" type="number" min="1" max="120" inputmode="numeric"></label>
+        <label class="f"><span>From</span><input id="from" maxlength="40"></label>
+      </div>
+    </div>
+    <div id="chapters"></div>
+    <div class="add">
+      <select id="addType" aria-label="Chapter to add"></select>
+      <button class="btn" id="addBtn">+ Add chapter</button>
+    </div>
+    <div class="msg" id="edMsg" role="status" aria-live="polite"></div>
+    <div class="foot">
+      <button class="btn small" id="backBtn">← All letters</button>
+      <button class="btn small" id="backupBtn">Download a backup</button>
+      <button class="btn small danger" id="deleteBtn">Delete this draft</button>
+    </div>
+  </section>
+</div>
+<div id="exp"></div>
+
+<script src="look.js"></script>
+<script src="vault.js"></script>
+<script src="birthday.js"></script>
+<script>
+(function(){
+'use strict';
+var $=function(id){return document.getElementById(id);};
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function read(k){try{return localStorage.getItem(k);}catch(e){return null;}}
+function store(k,v){try{if(v==null)localStorage.removeItem(k);else localStorage.setItem(k,v);}catch(e){}}
+function toast(msg){var t=document.createElement('div');t.className='toast';t.setAttribute('role','status');t.textContent=msg;document.body.appendChild(t);setTimeout(function(){t.remove();},3000);}
+function uid(p){return (p||'m')+Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
+$('logo').innerHTML=LM.logoSvg('seal','onyx');
+
+/* ---------- device storage (IndexedDB) ---------- */
+var DBP=null;
+function db(){
+  if(!DBP)DBP=new Promise(function(res,rej){
+    var r=indexedDB.open('lm-writer',1);
+    r.onupgradeneeded=function(){var d=r.result;if(!d.objectStoreNames.contains('drafts'))d.createObjectStore('drafts');if(!d.objectStoreNames.contains('media'))d.createObjectStore('media');};
+    r.onsuccess=function(){res(r.result);};r.onerror=function(){rej(r.error);};
+  });
+  return DBP;
+}
+function op(name,mode,fn){
+  return db().then(function(d){return new Promise(function(res,rej){
+    var t=d.transaction(name,mode),req=fn(t.objectStore(name));
+    t.oncomplete=function(){res(req&&'result' in req?req.result:undefined);};t.onerror=function(){rej(t.error);};t.onabort=function(){rej(t.error||new Error('Storage full?'));};
+  });});
+}
+var idbGet=function(n,k){return op(n,'readonly',function(s){return s.get(k);});};
+var idbPut=function(n,k,v){return op(n,'readwrite',function(s){return s.put(v,k);});};
+var idbDel=function(n,k){return op(n,'readwrite',function(s){return s.delete(k);});};
+var idbKeys=function(n){return op(n,'readonly',function(s){return s.getAllKeys();});};
+function persist(){try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();}catch(e){}}
+
+/* ---------- chapter types ---------- */
+var TYPES={
+  seal:{label:'Opening seal',about:'She taps a wax seal to begin.',f:[['line','Line above her name'],['name','Her name'],['hint','Small hint under the seal']]},
+  reveal:{label:'Big reveal',about:'A photo, and if you like a short silent video that fades in over it.',f:[['poster','Photo','photo'],['video','Short video (optional)','video'],['big','Big words'],['small','Line under it','area']],need:['poster']},
+  thennow:{label:'Then and now',about:'An old photo beside a recent one.',f:[['title','Title'],['then','Old photo','photo'],['thenLabel','Label for the old photo'],['now','Recent photo','photo'],['nowLabel','Label for the recent photo'],['line','Line under the photos']],need:['then','now']},
+  letter:{label:'Your letter',about:'Each new line starts a new paragraph.',f:[['to','Greeting'],['paras','Your letter','lines',10],['sign','Signed']]},
+  verse:{label:'Verse and a saying',f:[['kicker','Small heading'],['text','Verse','area'],['ref','Reference','text','e.g. PSALM 37:4 · BEREAN STANDARD BIBLE'],['proverb','A saying (optional)'],['proverbNote','What it means','area']]},
+  cards:{label:'Cards she taps through',about:'One card per line.',f:[['title','Title'],['cards','Cards','lines',8]]},
+  secret:{label:'Funny newspaper',about:'A joke front page with one photo.',f:[['paper','Newspaper name'],['edition','Edition'],['date','Date'],['headline','Headline'],['sub','Sub-headline'],['photo','Photo','photo'],['alt','What the photo shows'],['caption','Photo caption'],['body','Story','area'],['line','Line under the page']],need:['photo']},
+  wall:{label:'Photo wall',about:'Photos and short videos. She can tap any of them to see it bigger.',f:[['title','Title'],['line','Line under the title'],['items','Photos and videos','gallery']],need:['items']},
+  voices:{label:'Voice notes',about:'Recordings from family and friends. MP3 or M4A plays everywhere, iPhones included.',f:[['title','Title'],['line','Line under the title'],['items','Voice notes','voices']],need:['items']},
+  wishes:{label:'Wishes for her',about:'One wish per line.',f:[['title','Title'],['items','Wishes','lines',6]]},
+  candle:{label:'Candle',about:'She blows it out and seals a wish. If she sealed one last year, it shows here first.',f:[['title','Title'],['prompt','Line under it','area']]},
+  keepsake:{label:'Card to keep',about:'Makes a phone-sized card from a photo that she can save.',f:[['title','Title'],['photo','Photo','photo'],['big','Big words'],['name','Name'],['line','Line'],['date','Date']],need:['photo']},
+  end:{label:'Last page',f:[['big','Big words'],['line','Line'],['note','Note','area']]}
+};
+var ORDER=['seal','reveal','thennow','letter','verse','cards','secret','wall','voices','wishes','candle','keepsake','end'];
+var ONES=['','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen'];
+var TENS=['','','twenty','thirty','forty','fifty','sixty','seventy','eighty','ninety'];
+function words(n){n=+n;if(!n||n<1||n>99)return '';var w=n<20?ONES[n]:TENS[Math.floor(n/10)]+(n%10?'-'+ONES[n%10]:'');return w.charAt(0).toUpperCase()+w.slice(1);}
+var BDAY='12-18',NAME='Lovette';
+function dateDots(y){var a=BDAY.split('-');return a[1]+' · '+a[0]+' · '+y;}
+function blank(type,L){
+  var age=L.age,w=words(age),c={type:type,_k:uid('c')};
+  var d={
+    seal:{line:'Happy birthday,',name:NAME,hint:'TAP THE SEAL'},
+    reveal:{big:w?w+'.':'',small:'Happy birthday, '+NAME+'.'},
+    thennow:{title:'Look how far you’ve come.',thenLabel:'',nowLabel:'Now',line:''},
+    letter:{to:'Dear '+NAME+',',paras:[],sign:L.from||'FEmm'},
+    verse:{kicker:'A VERSE FOR THIS YEAR',text:'',ref:'',proverb:'',proverbNote:''},
+    cards:{title:'Things I’ve noticed about you',cards:[]},
+    secret:{paper:'The LoFa Labs Gazette',edition:'Special birthday edition',date:(+BDAY.split('-')[1])+' '+['January','February','March','April','May','June','July','August','September','October','November','December'][+BDAY.split('-')[0]-1]+' '+L.year,headline:'',sub:'',alt:'',caption:'',body:'',line:''},
+    wall:{title:'You, lately',line:'Tap any photo to see it bigger.',items:[]},
+    voices:{title:'Voices for you',line:'Some people wanted to say happy birthday too.',items:[]},
+    wishes:{title:'For the year ahead',items:[]},
+    candle:{title:'Make a wish.',prompt:'Close your eyes, make your wish, then blow out the candle.'},
+    keepsake:{title:'Something to keep',big:'Happy birthday',name:NAME,line:w?w+' looks good on you.':'',date:dateDots(L.year)},
+    end:{big:'Happy birthday',line:'— '+(L.from||'FEmm'),note:'This letter stays in your studio, under Library. Open it whenever you like.'}
+  }[type];
+  Object.keys(d).forEach(function(k){c[k]=Array.isArray(d[k])?d[k].slice():d[k];});
+  return c;
+}
+function template(L){return ['seal','reveal','thennow','letter','verse','cards','wall','wishes','candle','keepsake','end'].map(function(t){return blank(t,L);});}
+
+/* ---------- state ---------- */
+var KEYS=null,INDEX=[],L=null,URLS={},saveT=null,OPEN={};
+function tok(){return read('lb-gh');}
+function repo(){
+  var h=location.hostname,owner='',name='';
+  if(/\.github\.io$/.test(h)){owner=h.split('.')[0];var seg=location.pathname.split('/').filter(Boolean);name=(seg.length>1||(seg.length===1&&!/\.html$/.test(seg[0])))?seg[0]:h;}
+  var s={};try{s=JSON.parse(read('lm-repo')||'{}');}catch(e){}
+  return {owner:s.owner||owner,repo:s.repo||name,branch:s.branch||'main'};
+}
+var R=repo();
+
+Promise.all([
+  fetch('vault/keys.json?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}),
+  fetch('vault/index.json?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():{letters:[]};}).catch(function(){return {letters:[]};}),
+  fetch('data.json?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;})
+]).then(function(r){
+  KEYS=r[0];INDEX=(r[1].letters||[]);
+  if(r[2]&&r[2].meta){BDAY=r[2].meta.birthday||BDAY;NAME=r[2].meta.first||NAME;}
+  if(!KEYS||!KEYS.pub)throw new Error('Her lock file (vault/keys.json) is missing.');
+  $('connNote').hidden=!!tok();
+  home();
+}).catch(function(e){$('home').insertAdjacentHTML('afterbegin','<p class="msg bad">'+esc(e.message||'Could not load her site files. Refresh to try again.')+'</p>');});
+
+/* ---------- home ---------- */
+function publishedYears(){return INDEX.map(function(x){return +x.year;});}
+function home(){
+  closeLetter();
+  $('home').hidden=false;$('editor').hidden=true;window.scrollTo(0,0);
+  idbKeys('drafts').then(function(keys){
+    return Promise.all(keys.map(function(k){return idbGet('drafts',k);}));
+  }).then(function(list){
+    list=list.filter(Boolean).sort(function(a,b){return b.year-a.year;});
+    var mine=list.map(function(d){return d.year;}),pub=publishedYears();
+    var rows=list.map(function(d){
+      var st=d.sentAt?'Published '+fmt(d.sentAt):'Draft · edited '+fmt(d.edited);
+      return '<div class="d"><div><b>'+d.year+'</b><span>'+esc(st)+' · '+d.chapters.length+' chapters</span></div><div class="row" style="margin:0"><button class="btn small" data-preview="'+d.year+'">'+(d.sentAt?'Rewatch':'Preview')+'</button><button class="btn small gold" data-open="'+d.year+'">Open</button></div></div>';
+    });
+    pub.filter(function(y){return mine.indexOf(y)<0;}).forEach(function(y){
+      rows.push('<div class="d"><div><b>'+y+'</b><span>Published and sealed. Only she can open this one, in her studio.</span></div></div>');
+    });
+    $('drafts').innerHTML=rows.length?rows.join(''):'<p class="sub" style="margin:0">No letters on this device yet.</p>';
+    var next=Math.max(new Date().getFullYear(),Math.max.apply(null,pub.concat(mine).concat([0]))+1);
+    var choices=[next,next+1].filter(function(y){return mine.indexOf(y)<0&&pub.indexOf(y)<0;});
+    $('startRow').innerHTML=choices.map(function(y,i){return '<button class="btn '+(i?'':'gold')+'" data-start="'+y+'">Start the '+y+' letter</button>';}).join('');
+  }).catch(function(){ $('drafts').innerHTML='<p class="msg bad">This browser won’t let the writer save drafts. Try Chrome, and not a private window.</p>'; });
+}
+function fmt(iso){var d=new Date(iso);return isNaN(d)?'':d.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});}
+$('home').addEventListener('click',function(e){
+  var b=e.target.closest('[data-start],[data-open],[data-preview]');if(!b)return;
+  if(b.dataset.start){
+    var y=+b.dataset.start,ageBase=+read('lw-agebase')||0,from=read('lw-from')||'FEmm';
+    var d={year:y,opens:BDAY,age:ageBase?y-ageBase:'',from:from,chapters:[],edited:new Date().toISOString()};
+    d.chapters=template(d);
+    idbPut('drafts',y,d).then(function(){openLetter(y);});
+  }
+  if(b.dataset.open)openLetter(+b.dataset.open);
+  if(b.dataset.preview)idbGet('drafts',+b.dataset.preview).then(function(d){L=d;preview();});
+});
+
+/* ---------- editor ---------- */
+function openLetter(y){
+  idbGet('drafts',y).then(function(d){
+    if(!d){toast('That draft is missing.');return;}
+    L=d;OPEN={};
+    $('home').hidden=true;$('editor').hidden=false;window.scrollTo(0,0);
+    $('age').value=L.age||'';$('from').value=L.from||'FEmm';
+    $('addType').innerHTML=ORDER.map(function(t){return '<option value="'+t+'">'+esc(TYPES[t].label)+'</option>';}).join('');
+    head();drawChapters();
+  });
+}
+function closeLetter(){Object.keys(URLS).forEach(function(k){URL.revokeObjectURL(URLS[k]);});URLS={};L=null;}
+function head(){
+  var a=L.opens.split('-'),d=new Date(L.year,+a[0]-1,+a[1]);
+  $('edTitle').firstChild.textContent=L.year+' letter';
+  $('edSub').textContent='Opens '+d.toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})+' at midnight, her time'+(L.sentAt?' · published '+fmt(L.sentAt):'');
+}
+function save(){
+  if(!L)return;L.edited=new Date().toISOString();$('saved').textContent='Saving…';
+  clearTimeout(saveT);var snap=L;
+  saveT=setTimeout(function(){idbPut('drafts',snap.year,snap).then(function(){$('saved').textContent='Saved on this device';},function(){$('saved').textContent='Couldn’t save. Is the phone full?';});},350);
+}
+$('age').oninput=function(){
+  var old=words(L.age);L.age=this.value?+this.value:'';var nw=words(L.age);
+  if(L.age)store('lw-agebase',String(L.year-L.age));
+  /* keep the age words in the reveal and the card in step, unless you've rewritten them */
+  L.chapters.forEach(function(c){
+    if(c.type==='reveal'&&(!c.big||c.big===old+'.'))c.big=nw?nw+'.':'';
+    if(c.type==='keepsake'&&(!c.line||c.line===old+' looks good on you.'))c.line=nw?nw+' looks good on you.':'';
+  });
+  save();drawChapters();
+};
+$('from').oninput=function(){L.from=this.value.trim()||'FEmm';store('lw-from',L.from);save();};
+
+function mediaUrl(id){
+  if(!id)return Promise.resolve(null);
+  if(URLS[id])return Promise.resolve(URLS[id]);
+  return idbGet('media',id).then(function(m){if(!m)return null;URLS[id]=URL.createObjectURL(m.blob);return URLS[id];});
+}
+function thumb(id,kind){
+  return '<span class="ph" data-thumb="'+esc(id||'')+'" data-kind="'+kind+'">'+(id?'…':(kind==='video'?'No video':'No photo'))+'</span>';
+}
+function fillThumbs(root){
+  [].forEach.call((root||document).querySelectorAll('[data-thumb]'),function(el){
+    var id=el.dataset.thumb;if(!id)return;
+    idbGet('media',id).then(function(m){
+      if(!m){el.textContent='Missing';return;}
+      mediaUrl(id).then(function(u){
+        if(/^video/.test(m.type))el.innerHTML='<video src="'+u+'" muted playsinline preload="metadata"></video>';
+        else if(/^audio/.test(m.type))el.innerHTML='<span>♪</span>';
+        else el.innerHTML='<img alt="" src="'+u+'">';
+      });
+    });
+  });
+}
+function needsMissing(c){
+  return (TYPES[c.type].need||[]).filter(function(k){var v=c[k];return Array.isArray(v)?!v.length:!v;});
+}
+function preview1(c){
+  var t=c.big||c.title||c.headline||c.line||(c.paras&&c.paras[0])||c.to||'';
+  return String(t).slice(0,70);
+}
+function drawChapters(){
+  var h=L.chapters.map(function(c,i){
+    var T=TYPES[c.type],miss=needsMissing(c).length>0,open=OPEN[c._k];
+    var body=(T.about?'<p class="about">'+esc(T.about)+'</p>':'')+T.f.map(function(f){return field(c,i,f);}).join('');
+    return '<details class="ch" data-k="'+c._k+'"'+(open?' open':'')+'><summary><span class="n">'+(i+1)+'</span><span class="t">'+esc(T.label)+'<i>'+esc(preview1(c))+'</i></span>'+(miss?'<span class="warn" title="Needs a photo"></span>':'')+
+      '<button class="btn icon" data-mv="-1" data-ci="'+i+'" aria-label="Move up"'+(i?'':' disabled')+'>↑</button><button class="btn icon" data-mv="1" data-ci="'+i+'" aria-label="Move down"'+(i<L.chapters.length-1?'':' disabled')+'>↓</button><button class="btn icon" data-rm="'+i+'" aria-label="Remove chapter">✕</button></summary><div class="body">'+body+'</div></details>';
+  }).join('');
+  $('chapters').innerHTML=h||'<p class="sub">No chapters yet. Add one below.</p>';
+  fillThumbs($('chapters'));
+}
+function field(c,i,f){
+  var k=f[0],label=f[1],type=f[2]||'text',v=c[k],base=' data-ci="'+i+'" data-f="'+k+'"';
+  if(type==='text')return '<label class="f"><span>'+esc(label)+'</span><input'+base+' value="'+esc(v)+'"'+(f[3]?' placeholder="'+esc(f[3])+'"':'')+'></label>';
+  if(type==='area')return '<label class="f"><span>'+esc(label)+'</span><textarea'+base+' rows="3">'+esc(v)+'</textarea></label>';
+  if(type==='lines')return '<label class="f"><span>'+esc(label)+'</span><textarea'+base+' data-lines="1" rows="'+(f[3]||6)+'">'+esc((v||[]).join('\n'))+'</textarea></label>';
+  if(type==='photo'||type==='video'){
+    var acc=type==='photo'?'image/*':'video/mp4,video/quicktime,video/webm,video/*';
+    return '<div class="media"><span>'+esc(label)+'</span>'+thumb(v,type)+'<label class="btn small pick">'+(v?'Change':'Choose '+(type==='photo'?'a photo':'a video'))+'<input type="file" accept="'+acc+'"'+base+' data-kind="'+type+'"></label>'+(v?'<button class="btn small" data-clear="'+k+'" data-ci="'+i+'">Remove</button>':'')+'</div>';
+  }
+  if(type==='gallery'||type==='voices'){
+    var items=v||[],vo=type==='voices';
+    return '<div style="margin-bottom:6px;font-size:13px;color:var(--dim)">'+esc(label)+'</div><div class="gal">'+items.map(function(it,j){
+      var ctl='<div class="ctl"><button class="btn icon" data-imv="-1" data-ci="'+i+'" data-ii="'+j+'" aria-label="Move up"'+(j?'':' disabled')+'>↑</button><button class="btn icon" data-irm="'+j+'" data-ci="'+i+'" aria-label="Remove">✕</button></div>';
+      if(vo)return '<div class="it"><div class="cap"><input data-ci="'+i+'" data-ii="'+j+'" data-sub="name" placeholder="Who’s speaking, e.g. Mum" value="'+esc(it.name)+'"><input data-ci="'+i+'" data-ii="'+j+'" data-sub="caption" placeholder="A few words (optional)" value="'+esc(it.caption)+'"><audio controls preload="none" data-audio="'+esc(it.id)+'"></audio></div>'+ctl+'</div>';
+      return '<div class="it">'+thumb(it.id,it.video?'video':'photo')+'<div class="cap"><input data-ci="'+i+'" data-ii="'+j+'" data-sub="caption" placeholder="Caption (optional)" value="'+esc(it.caption)+'"></div>'+ctl+'</div>';
+    }).join('')+'</div><div class="row">'+(vo?
+      '<label class="btn small pick">+ Add voice notes<input type="file" multiple accept="audio/*,.m4a,.mp3,.ogg,.opus,.wav,.aac" data-ci="'+i+'" data-add="audio"></label>':
+      '<label class="btn small pick">+ Add photos<input type="file" multiple accept="image/*" data-ci="'+i+'" data-add="photo"></label><label class="btn small pick">+ Add a video<input type="file" accept="video/*" data-ci="'+i+'" data-add="video"></label>')+'</div>';
+  }
+  return '';
+}
+function fillAudio(){
+  [].forEach.call(document.querySelectorAll('[data-audio]'),function(a){mediaUrl(a.dataset.audio).then(function(u){if(u)a.src=u;});});
+}
+var _draw=drawChapters;drawChapters=function(){_draw();fillAudio();};
+
+$('chapters').addEventListener('toggle',function(e){var d=e.target;if(d.classList&&d.classList.contains('ch'))OPEN[d.dataset.k]=d.open;},true);
+$('chapters').addEventListener('input',function(e){
+  var t=e.target,i=t.dataset.ci;if(i==null||t.type==='file')return;var c=L.chapters[+i];if(!c)return;
+  if(t.dataset.sub){c.items[+t.dataset.ii][t.dataset.sub]=t.value;}
+  else if(t.dataset.lines){c[t.dataset.f]=t.value.split('\n').map(function(x){return x.trim();}).filter(Boolean);}
+  else c[t.dataset.f]=t.value;
+  var sum=t.closest('.ch').querySelector('.t i');if(sum)sum.textContent=preview1(c);
+  save();
+});
+$('chapters').addEventListener('click',function(e){
+  var b=e.target.closest('button');if(!b)return;
+  if(b.closest('summary'))e.preventDefault();
+  var i=+b.dataset.ci,c=L.chapters[i];
+  if(b.dataset.mv){var j=i+(+b.dataset.mv);if(j<0||j>=L.chapters.length)return;L.chapters.splice(j,0,L.chapters.splice(i,1)[0]);save();drawChapters();return;}
+  if(b.dataset.rm!=null){if(!confirm('Remove the “'+TYPES[c.type].label+'” chapter?'))return;L.chapters.splice(i,1);save();drawChapters();return;}
+  if(b.dataset.clear){c[b.dataset.clear]='';save();drawChapters();return;}
+  if(b.dataset.imv){var ii=+b.dataset.ii,jj=ii-1;if(jj<0)return;c.items.splice(jj,0,c.items.splice(ii,1)[0]);save();drawChapters();return;}
+  if(b.dataset.irm!=null){c.items.splice(+b.dataset.irm,1);save();drawChapters();return;}
+});
+$('chapters').addEventListener('change',function(e){
+  var t=e.target;if(t.type!=='file'||!t.files||!t.files.length)return;
+  var c=L.chapters[+t.dataset.ci],files=[].slice.call(t.files);t.value='';
+  var kind=t.dataset.add||t.dataset.kind;
+  $('edMsg').className='msg';$('edMsg').textContent='Adding '+(files.length>1?files.length+' files':'it')+'…';
+  files.reduce(function(p,f){return p.then(function(){return addMedia(f,kind).then(function(id){
+    if(!id)return;
+    if(t.dataset.add==='audio')c.items.push({id:id,name:f.name.replace(/\.[^.]+$/,'').replace(/[-_]+/g,' '),caption:''});
+    else if(t.dataset.add)c.items.push(kind==='video'?{id:id,caption:'',video:true}:{id:id,caption:''});
+    else c[t.dataset.f]=id;
+  });});},Promise.resolve()).then(function(){
+    if(!/couldn|too big/i.test($('edMsg').textContent)){$('edMsg').textContent='';}
+    save();drawChapters();
+  });
+});
+$('addBtn').onclick=function(){
+  var t=$('addType').value,c=blank(t,L);OPEN[c._k]=true;
+  var end=L.chapters.length&&L.chapters[L.chapters.length-1].type==='end'?L.chapters.length-1:L.chapters.length;
+  L.chapters.splice(end,0,c);save();drawChapters();
+  var el=document.querySelector('[data-k="'+c._k+'"]');if(el)el.scrollIntoView({block:'center',behavior:'smooth'});
+};
+$('backBtn').onclick=function(){home();};
+$('deleteBtn').onclick=function(){
+  if(!confirm('Delete the '+L.year+' draft from this device? '+(L.sentAt?'The published letter stays on her site.':'This can’t be undone.')))return;
+  var y=L.year,ids=mediaIds(L);
+  Promise.all(ids.map(function(id){return idbDel('media',id);})).then(function(){return idbDel('drafts',y);}).then(function(){toast('Deleted');home();});
+};
+
+/* ---------- media ---------- */
+function addMedia(file,kind){
+  var msg=$('edMsg'),mb=file.size/1048576;
+  persist();
+  if(kind==='photo'||(!kind&&/^image/.test(file.type)))return shrink(file).then(function(b){return putMedia(b,b.type||'image/jpeg',file.name);});
+  if(kind==='video'&&mb>40){msg.className='msg bad';msg.textContent=file.name+' is too big ('+mb.toFixed(0)+' MB). Trim it under 40 MB, or about 20 seconds.';return Promise.resolve(null);}
+  if(kind==='audio'&&mb>25){msg.className='msg bad';msg.textContent=file.name+' is too big ('+mb.toFixed(0)+' MB). Keep voice notes under 25 MB.';return Promise.resolve(null);}
+  var type=file.type||(kind==='audio'?guessAudio(file.name):'video/mp4');
+  return putMedia(file,type,file.name);
+}
+function guessAudio(n){n=n.toLowerCase();return /\.m4a$|\.aac$/.test(n)?'audio/mp4':/\.mp3$/.test(n)?'audio/mpeg':/\.wav$/.test(n)?'audio/wav':/\.(ogg|opus)$/.test(n)?'audio/ogg':'audio/mpeg';}
+function putMedia(blob,type,name){var id=uid('m');return idbPut('media',id,{blob:blob,type:type,name:name,size:blob.size}).then(function(){return id;},function(){$('edMsg').className='msg bad';$('edMsg').textContent='Couldn’t store that. The phone may be full.';return null;});}
+function shrink(file){
+  /* photos are resized to 1600px on the long side, which keeps the letter quick to open */
+  return new Promise(function(res){
+    var img=new Image(),u=URL.createObjectURL(file);
+    img.onload=function(){
+      var s=Math.min(1,1600/Math.max(img.naturalWidth,img.naturalHeight)),cv=document.createElement('canvas');
+      cv.width=Math.round(img.naturalWidth*s);cv.height=Math.round(img.naturalHeight*s);
+      cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);URL.revokeObjectURL(u);
+      cv.toBlob(function(b){res(b&&b.size<file.size?b:file);},'image/jpeg',0.86);
+    };
+    img.onerror=function(){URL.revokeObjectURL(u);res(file);};
+    img.src=u;
+  });
+}
+function mediaIds(d){
+  var out=[];
+  d.chapters.forEach(function(c){
+    ['poster','video','then','now','photo','image'].forEach(function(k){if(c[k]&&out.indexOf(c[k])<0)out.push(c[k]);});
+    if(Array.isArray(c.items))c.items.forEach(function(it){if(it&&it.id&&out.indexOf(it.id)<0)out.push(it.id);});
+  });
+  return out;
+}
+
+/* ---------- build the letter ---------- */
+function clean(d){
+  return d.chapters.map(function(c){
+    var o={};Object.keys(c).forEach(function(k){if(k==='_k')return;var v=c[k];if(v===''||v==null||(Array.isArray(v)&&!v.length&&k!=='items'))return;o[k]=v;});
+    if(o.items&&!o.items.length)delete o.items;
+    return o;
+  });
+}
+function manifest(d,files){
+  return {year:d.year,opens:d.opens,age:d.age||undefined,from:d.from||'FEmm',chapters:clean(d),assets:files};
+}
+function problems(d){
+  var out=[];
+  d.chapters.forEach(function(c,i){var m=needsMissing(c);if(m.length)out.push((i+1)+' · '+TYPES[c.type].label+': add '+(c.type==='wall'?'at least one photo':c.type==='voices'?'at least one voice note':c.type==='thennow'?'both photos':'a photo')+', or remove it.');});
+  if(!d.chapters.length)out.push('The letter is empty.');
+  return out;
+}
+function preview(){
+  if(!L)return;
+  var ids=mediaIds(L);
+  var files=[];
+  Promise.all(ids.map(function(id){return idbGet('media',id).then(function(m){files.push({id:id,file:'',type:m?m.type:''});});})).then(function(){
+    var man=manifest(L,files);
+    window.Birthday.play($('exp'),man,function(id){return mediaUrl(id).then(function(u){if(!u)throw new Error('missing');return u;});},{
+      lastWish:'Her wish from last year shows here, if she sealed one.',
+      onWish:function(){return Promise.resolve('PREVIEW: NOTHING WAS SAVED.');}
+    });
+  });
+}
+$('previewBtn').onclick=preview;
+
+/* ---------- publish: one commit ---------- */
+function H(){return {'Authorization':'Bearer '+tok(),'Accept':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'};}
+function api(path,opt){
+  opt=opt||{};opt.headers=H();opt.cache='no-store';
+  return fetch('https://api.github.com/repos/'+encodeURIComponent(R.owner)+'/'+encodeURIComponent(R.repo)+'/'+path,opt).then(function(r){
+    if(r.status===404&&opt.allow404)return null;
+    if(!r.ok)return r.json().catch(function(){return null;}).then(function(j){
+      throw new Error(r.status===401?'GitHub didn’t accept the key. Connect again in the Letterbox.':(r.status===403||r.status===404)?'The key can’t write to her site. Check it has Contents: Read and write.':(j&&j.message||('GitHub said '+r.status)));
+    });
+    return r.status===204?null:r.json();
+  });
+}
+function blobOf(text){return api('git/blobs',{method:'POST',body:JSON.stringify({content:text,encoding:'utf-8'})}).then(function(j){return j.sha;});}
+function modal(html){var m=document.createElement('div');m.className='modal';m.innerHTML='<div class="box">'+html+'</div>';document.body.appendChild(m);return m;}
+$('publishBtn').onclick=function(){
+  if(!L)return;
+  var bad=problems(L);
+  if(bad.length){$('edMsg').className='msg bad';$('edMsg').innerHTML='Before publishing:<br>'+bad.map(esc).join('<br>');return;}
+  if(!tok()){$('edMsg').className='msg bad';$('edMsg').innerHTML='Connect this device in the <a href="letterbox.html">Letterbox</a> first.';return;}
+  if(!L.age&&!confirm('You haven’t said how old she turns. Publish anyway?'))return;
+  var replacing=publishedYears().indexOf(L.year)>-1;
+  var a=L.opens.split('-'),opensAt=new Date(L.year,+a[0]-1,+a[1]);
+  if(replacing&&Date.now()>=opensAt.getTime()&&!confirm('Her '+L.year+' birthday has started, so she may have opened this letter already. Replace it anyway?'))return;
+  if(replacing&&Date.now()<opensAt.getTime()&&!confirm('Replace the '+L.year+' letter that’s already on her site with this version?'))return;
+  var m=modal('<h3>Sealing your letter</h3><p id="pText">Getting ready…</p><div class="bar"><i id="pBar"></i></div><p style="font-size:12.5px">Keep this page open. Big videos take a little while.</p>');
+  var pt=m.querySelector('#pText'),pb=m.querySelector('#pBar');
+  var ids=mediaIds(L),files=[],tree=[],dir='vault/'+L.year+'/',steps=ids.length+4,done=0;
+  function tick(t){done++;pt.textContent=t;pb.style.width=Math.round(done/steps*100)+'%';}
+  var snap=JSON.parse(JSON.stringify(L));
+  ids.reduce(function(p,id,n){return p.then(function(){
+    return idbGet('media',id).then(function(md){
+      if(!md)throw new Error('A photo or video is missing from this device. Remove it from the letter and try again.');
+      pt.textContent='Sealing '+(n+1)+' of '+ids.length+'…';
+      return md.blob.arrayBuffer().then(function(buf){return Vault.seal(KEYS.pub,new Uint8Array(buf));}).then(function(bx){
+        pt.textContent='Uploading '+(n+1)+' of '+ids.length+'…';
+        return blobOf(JSON.stringify(bx));
+      }).then(function(sha){
+        var file='a'+String(n+1).padStart(2,'0')+'.json';files.push({id:id,file:file,type:md.type});
+        tree.push({path:dir+file,mode:'100644',type:'blob',sha:sha});tick('Uploaded '+(n+1)+' of '+ids.length);
+      });
+    });
+  });},Promise.resolve()).then(function(){
+    pt.textContent='Sealing the letter itself…';
+    return Vault.seal(KEYS.pub,JSON.stringify(manifest(snap,files)));
+  }).then(function(bx){return blobOf(JSON.stringify(bx));}).then(function(sha){
+    tree.push({path:dir+'letter.json',mode:'100644',type:'blob',sha:sha});tick('Letter sealed');
+    return Promise.all([api('contents/vault/index.json?ref='+R.branch,{allow404:true}),api('contents/vault/'+L.year+'?ref='+R.branch,{allow404:true})]);
+  }).then(function(r){
+    var idx={letters:[]};
+    if(r[0]&&r[0].content){try{idx=JSON.parse(new TextDecoder().decode(Vault.unb64(r[0].content.replace(/\s/g,''))));}catch(e){}}
+    idx.letters=(idx.letters||[]).filter(function(x){return +x.year!==L.year;}).concat([{year:L.year,opens:L.opens}]).sort(function(x,y){return x.year-y.year;});
+    var keep=tree.map(function(t){return t.path;});
+    (Array.isArray(r[1])?r[1]:[]).forEach(function(f){if(f.type==='file'&&keep.indexOf(f.path)<0)tree.push({path:f.path,mode:'100644',type:'blob',sha:null});});
+    return blobOf(JSON.stringify(idx,null,1)+'\n').then(function(sha){tree.push({path:'vault/index.json',mode:'100644',type:'blob',sha:sha});tick('Adding it to her shelf…');});
+  }).then(function(){return api('git/ref/heads/'+R.branch);}).then(function(ref){
+    var head=ref.object.sha;
+    return api('git/commits/'+head).then(function(c){return api('git/trees',{method:'POST',body:JSON.stringify({base_tree:c.tree.sha,tree:tree})});})
+      .then(function(t){return api('git/commits',{method:'POST',body:JSON.stringify({message:'Update site',tree:t.sha,parents:[head]})});})
+      .then(function(c){return api('git/refs/heads/'+R.branch,{method:'PATCH',body:JSON.stringify({sha:c.sha})});});
+  }).then(function(){
+    tick('Published');
+    L.sentAt=new Date().toISOString();INDEX=INDEX.filter(function(x){return +x.year!==L.year;}).concat([{year:L.year,opens:L.opens}]);
+    return idbPut('drafts',L.year,L);
+  }).then(function(){
+    head();
+    m.querySelector('.box').innerHTML='<h3>Sealed and published</h3><p>It’s on her shelf now, locked until '+opensAt.toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})+' at midnight her time. Your copy stays on this device, so you can rewatch it whenever you like.</p><p>Tip: tap “Download a backup” too, in case this phone is ever lost or replaced.</p><div class="row"><button class="btn gold" data-close>Done</button></div>';
+    m.querySelector('[data-close]').onclick=function(){m.remove();};
+  }).catch(function(e){
+    m.querySelector('.box').innerHTML='<h3>It didn’t publish</h3><p>'+esc(e.message||'Check your connection and try again.')+'</p><p>Nothing on her site changed. Your draft is safe here.</p><div class="row"><button class="btn" data-close>Close</button></div>';
+    m.querySelector('[data-close]').onclick=function(){m.remove();};
+  });
+};
+
+/* ---------- backup ---------- */
+function toDataUrl(blob){return new Promise(function(res,rej){var r=new FileReader();r.onload=function(){res(r.result);};r.onerror=function(){rej(r.error);};r.readAsDataURL(blob);});}
+$('backupBtn').onclick=function(){
+  var ids=mediaIds(L),parts=['{"kind":"lm-letter-backup","v":1,"draft":',JSON.stringify(L),',"media":{'],first=true,b=this;
+  b.disabled=true;b.textContent='Preparing…';
+  ids.reduce(function(p,id){return p.then(function(){return idbGet('media',id).then(function(m){if(!m)return;return toDataUrl(m.blob).then(function(u){parts.push((first?'':',')+JSON.stringify(id)+':'+JSON.stringify({type:m.type,name:m.name,data:u}));first=false;});});});},Promise.resolve()).then(function(){
+    parts.push('}}');
+    var url=URL.createObjectURL(new Blob(parts,{type:'application/json'})),a=document.createElement('a');
+    a.href=url;a.download='letter-'+L.year+'-backup.json';document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url);},4000);
+    b.disabled=false;b.textContent='Download a backup';toast('Backup downloaded. Keep it somewhere safe, it isn’t sealed.');
+  }).catch(function(){b.disabled=false;b.textContent='Download a backup';toast('Couldn’t make the backup.');});
+};
+$('restore').onchange=function(){
+  var f=this.files&&this.files[0];this.value='';if(!f)return;
+  f.text().then(function(t){
+    var j=JSON.parse(t);if(j.kind!=='lm-letter-backup'||!j.draft)throw new Error('bad');
+    return idbGet('drafts',j.draft.year).then(function(ex){
+      if(ex&&!confirm('Replace the '+j.draft.year+' letter on this device with the backup?'))return false;
+      return Object.keys(j.media||{}).reduce(function(p,id){return p.then(function(){var m=j.media[id];return fetch(m.data).then(function(r){return r.blob();}).then(function(bl){return idbPut('media',id,{blob:bl,type:m.type,name:m.name,size:bl.size});});});},Promise.resolve())
+        .then(function(){return idbPut('drafts',j.draft.year,j.draft);}).then(function(){return true;});
+    });
+  }).then(function(ok){if(ok){persist();toast('Restored');home();}}).catch(function(){toast('That file isn’t a letter backup.');});
+};
+})();
+</script>
+</body>
+</html>
