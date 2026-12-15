@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Letterbox</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#050505">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/fonts.css">
+<style>
+:root{--bg:#050505;--surf:#0F0F10;--surf2:#1A1A1C;--field:#121214;--ink:#F2EDE4;--dim:#B3ADA4;--faint:#959087;--acc:#D4A848;--gold:#E8BE55;
+--hair:rgba(242,237,228,.10);--hair2:rgba(242,237,228,.18);--accd:rgba(212,168,72,.13);--accb:rgba(212,168,72,.38);--bad:#F08A7A;--ok:#6FCF8E;
+--serif:'Cormorant Garamond',Georgia,serif;--sans:'DM Sans',system-ui,sans-serif;--mono:'JetBrains Mono',ui-monospace,monospace;color-scheme:dark}
+*{margin:0;padding:0;box-sizing:border-box;min-width:0}
+html,body{background:var(--bg);color:var(--ink);font:15px/1.55 var(--sans);-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+a{color:var(--acc)}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px;border-radius:6px}
+[hidden]{display:none!important}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px;padding:8px 18px;border-radius:999px;border:1px solid var(--hair2);font-size:14.5px;color:var(--ink);text-decoration:none;transition:background .15s}
+.btn:hover{background:var(--surf2)}
+.btn.gold{background:var(--acc);border-color:var(--acc);color:#0b0904;font-weight:600}
+.btn.gold:hover{filter:brightness(1.06);background:var(--acc)}
+.btn.small{min-height:32px;padding:4px 12px;font-size:13px}
+.btn.danger{color:var(--bad);border-color:rgba(240,138,122,.35)}
+.btn[disabled]{opacity:.55;cursor:default}
+input,textarea,select{width:100%;background:var(--field);color:var(--ink);border:1px solid var(--hair2);border-radius:10px;padding:10px 12px;font:16px/1.45 var(--sans)}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--accb);box-shadow:0 0 0 3px var(--accd)}
+label.f{display:block;margin-bottom:14px}
+label.f>span{display:block;font-size:13px;color:var(--dim);margin-bottom:6px}
+label.f small{display:block;font-size:12px;color:var(--faint);margin-top:5px}
+
+.wrap{max-width:640px;margin:0 auto;padding:28px 20px 70px}
+header{display:flex;align-items:center;gap:14px;margin-bottom:26px}
+header svg{width:52px;height:52px;flex:none;overflow:visible}
+header h1{font-family:var(--serif);font-weight:500;font-size:38px;line-height:1}
+header p{color:var(--dim);font-size:14px;margin-top:4px}
+.panel{background:var(--surf);border:1px solid var(--hair);border-radius:16px;padding:20px 20px 6px;margin-bottom:16px}
+.panel h2{font-size:16px;font-weight:600;margin-bottom:12px}
+.panel p.sub{color:var(--dim);font-size:14px;margin-bottom:14px}
+ol.steps{margin:0 0 16px 20px;color:var(--dim);font-size:14px;display:grid;gap:8px}
+ol.steps b{color:var(--ink);font-weight:600}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.paper{background:#0b0a08;border:1px solid var(--accb);border-radius:14px;padding:4px 4px 0;margin-bottom:14px}
+.paper textarea{background:transparent;border:0;box-shadow:none!important;font:22px/1.5 var(--serif);min-height:220px;resize:vertical;padding:16px 16px 10px}
+.paper .sig{display:flex;align-items:center;justify-content:flex-end;gap:8px;padding:0 16px 14px;color:var(--faint);font-size:13px}
+.paper .sig input{width:auto;max-width:180px;background:transparent;border:0;border-bottom:1px dashed var(--hair2);border-radius:0;padding:2px 4px;font:30px/1.2 'Pinyon Script',cursive;color:var(--acc);text-align:right;box-shadow:none!important}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.msg{min-height:22px;font-size:14px;color:var(--dim);margin-bottom:14px}
+.msg.bad{color:var(--bad)}
+.done{background:var(--accd);border:1px solid var(--accb);border-radius:12px;padding:14px;margin-bottom:16px}
+.done b{display:block;font-family:var(--serif);font-size:22px;font-weight:500;margin-bottom:4px}
+.done p{color:var(--dim);font-size:14px;margin-bottom:12px}
+.conn{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--dim);margin-bottom:14px}
+.conn i{width:9px;height:9px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 3px rgba(111,207,142,.18);flex:none}
+ul.sent{list-style:none;display:grid;gap:8px;margin-bottom:14px}
+ul.sent li{display:flex;gap:12px;align-items:flex-start;background:var(--field);border:1px solid var(--hair);border-radius:12px;padding:10px 12px}
+ul.sent .meta{flex:1}
+ul.sent .d{font-family:var(--mono);font-size:11.5px;color:var(--faint);letter-spacing:.05em;text-transform:uppercase}
+ul.sent .p{font-family:var(--serif);font-size:18px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+ul.sent .p.sealed{color:var(--faint);font-family:var(--sans);font-size:13.5px}
+.later{color:var(--gold)}
+.foot{color:var(--faint);font-size:13px;text-align:center;margin-top:24px}
+.foot button{color:var(--faint);text-decoration:underline;font-size:13px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--surf2);border:1px solid var(--hair2);padding:10px 16px;border-radius:999px;font-size:14px;z-index:90;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+@media (max-width:520px){.two{grid-template-columns:1fr}header h1{font-size:34px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <span id="logo"></span>
+    <div><h1>Letterbox</h1><p>Notes for Lovette. Only her passphrase opens them.</p></div>
+  </header>
+
+  <section class="panel" id="setup" hidden>
+    <h2>Connect this device (once)</h2>
+    <p class="sub">This lets the letterbox put notes on her site. It also gives her studio a sealed copy, so she can publish her own edits from any phone or laptop.</p>
+    <ol class="steps">
+      <li>Open <a id="tokLink" href="#" target="_blank" rel="noopener">this GitHub page ↗</a> while signed in to <b>her</b> GitHub. The name and permission are filled in.</li>
+      <li>Under <b>Repository access</b>, choose <b>Only select repositories</b>, then <b id="repoName">her site</b>.</li>
+      <li>Tap <b>Generate token</b>, copy it and paste it here.</li>
+    </ol>
+    <label class="f"><span>Publishing key</span><input id="tok" type="password" autocomplete="off" placeholder="github_pat_…"><small>It stays on this device. Her copy is locked with her passphrase.</small></label>
+    <div class="msg" id="setupMsg" role="status" aria-live="polite"></div>
+    <div class="row"><button class="btn gold" id="connect">Connect</button></div>
+  </section>
+
+  <section id="writer" hidden>
+    <div id="doneBox" class="done" hidden>
+      <b>Sealed and sent.</b>
+      <p id="doneText">It’ll be in her Library in about a minute.</p>
+      <div class="row" style="margin:0"><a class="btn gold small" id="waLink" target="_blank" rel="noopener">Tell her on WhatsApp ↗</a><button class="btn small" id="another">Write another</button></div>
+    </div>
+    <div id="compose">
+      <div class="paper">
+        <textarea id="text" aria-label="Your note" placeholder="Say something nice…"></textarea>
+        <div class="sig"><span>—</span><input id="from" aria-label="Sign as" value="FEmm" maxlength="40"></div>
+      </div>
+      <div class="two">
+        <label class="f"><span>When should she see it?</span>
+          <select id="when"><option value="now">Right away</option><option value="date">On a date I choose</option></select></label>
+        <label class="f" id="dateWrap" hidden><span>Date (her time)</span><input id="date" type="date"></label>
+      </div>
+      <div class="msg" id="sendMsg" role="status" aria-live="polite"></div>
+      <div class="row"><button class="btn gold" id="send">Seal and send</button></div>
+    </div>
+  </section>
+
+  <section class="panel" id="sentPanel" hidden>
+    <h2>Sent notes</h2>
+    <p class="conn" id="conn"><i></i>Connected to <span id="connRepo"></span></p>
+    <ul class="sent" id="sent"></ul>
+  </section>
+
+  <p class="foot" id="foot" hidden><button id="forget">Forget this device</button></p>
+</div>
+
+<script src="look.js"></script>
+<script src="vault.js"></script>
+<script>
+(function(){
+'use strict';
+var $=function(id){return document.getElementById(id);};
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function read(k){try{return localStorage.getItem(k);}catch(e){return null;}}
+function store(k,v){try{if(v==null)localStorage.removeItem(k);else localStorage.setItem(k,v);}catch(e){}}
+function toast(msg){var t=document.createElement('div');t.className='toast';t.setAttribute('role','status');t.textContent=msg;document.body.appendChild(t);setTimeout(function(){t.remove();},2600);}
+var enc=new TextEncoder(),dec=new TextDecoder();
+var KEYS=null,INDEX=[],TZ='Africa/Douala';
+var TOKEN_URL='https://github.com/settings/personal-access-tokens/new?name=Studio+publishing&description=Lets+the+studio+and+letterbox+publish+to+this+site&expires_in=none&contents=write';
+
+$('logo').innerHTML=LM.logoSvg('seal','onyx');
+$('tokLink').href=TOKEN_URL;
+
+function repo(){
+  var h=location.hostname,owner='',name='';
+  if(/\.github\.io$/.test(h)){owner=h.split('.')[0];var seg=location.pathname.split('/').filter(Boolean);name=(seg.length>1||(seg.length===1&&!/\.html$/.test(seg[0])))?seg[0]:h;}
+  var s={};try{s=JSON.parse(read('lm-repo')||'{}');}catch(e){}
+  return {owner:s.owner||owner,repo:s.repo||name,branch:s.branch||'main'};
+}
+function siteRoot(){return location.origin+location.pathname.replace(/[^\/]*$/,'');}
+var R=repo();$('repoName').textContent=R.repo||'her site';$('connRepo').textContent=R.repo||'';
+
+/* ---------- GitHub ---------- */
+function tok(){return read('lb-gh');}
+function H(t){return {'Authorization':'Bearer '+(t||tok()),'Accept':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'};}
+function url(path){return 'https://api.github.com/repos/'+encodeURIComponent(R.owner)+'/'+encodeURIComponent(R.repo)+'/contents/'+path.split('/').map(encodeURIComponent).join('/');}
+function fail(res,what){
+  return res.json().catch(function(){return null;}).then(function(j){
+    var e=new Error(res.status===401?'GitHub didn’t accept the key. It may have expired or been removed: make a new one and connect again.'
+      :(res.status===403||res.status===404)?'The key can’t write to her site. Check it has Contents: Read and write on '+R.repo+'.'
+      :(what+': '+(j&&j.message||res.status)));
+    e.status=res.status;throw e;
+  });
+}
+function getFile(path,t){
+  return fetch(url(path)+'?ref='+encodeURIComponent(R.branch)+'&t='+Date.now(),{headers:H(t),cache:'no-store'}).then(function(r){
+    if(r.status===404)return null;if(!r.ok)return fail(r,path);
+    return r.json().then(function(j){return {sha:j.sha,text:dec.decode(Vault.unb64((j.content||'').replace(/\s/g,'')))};});
+  });
+}
+function putFile(path,text,message,t){
+  return getFile(path,t).then(function(cur){
+    return fetch(url(path),{method:'PUT',headers:H(t),body:JSON.stringify({message:message,content:Vault.b64(enc.encode(text)),branch:R.branch,sha:cur?cur.sha:undefined})});
+  }).then(function(r){if(!r.ok)return fail(r,path);});
+}
+function delFile(path,message){
+  return getFile(path).then(function(cur){
+    if(!cur)return;
+    return fetch(url(path),{method:'DELETE',headers:H(),body:JSON.stringify({message:message,sha:cur.sha,branch:R.branch})}).then(function(r){if(!r.ok)return fail(r,path);});
+  });
+}
+function loadIndex(){
+  var p=tok()?getFile('vault/notes/index.json').then(function(f){return f?JSON.parse(f.text):{notes:[]};})
+    :fetch('vault/notes/index.json?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():{notes:[]};});
+  return p.then(function(ix){INDEX=(ix.notes||[]).filter(function(n){return n&&n.id;});return INDEX;});
+}
+function saveIndex(list,message){return putFile('vault/notes/index.json',JSON.stringify({notes:list},null,1)+'\n',message);}
+
+/* ---------- boot ---------- */
+Promise.all([
+  fetch('vault/keys.json?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}),
+  fetch('data.json?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;})
+]).then(function(r){
+  KEYS=r[0];if(r[1]&&r[1].meta&&r[1].meta.timezone)TZ=r[1].meta.timezone;
+  if(!KEYS||!KEYS.pub)throw new Error('Her lock file (vault/keys.json) is missing.');
+  show();
+}).catch(function(e){document.querySelector('.wrap').insertAdjacentHTML('beforeend','<p class="msg bad">'+esc(e.message||'Could not load her site files. Refresh to try again.')+'</p>');});
+
+function show(){
+  var on=!!tok();
+  $('setup').hidden=on;$('writer').hidden=!on;$('sentPanel').hidden=!on;$('foot').hidden=!on;
+  var p=LM.partsInTz(Date.now(),TZ);$('date').min=p.y+'-'+pad(p.m)+'-'+pad(p.d);
+  var f=read('lb-from');if(f)$('from').value=f;
+  if(on){var d=read('lb-draft');if(d&&!$('text').value)$('text').value=d;drawSent();}
+}
+function pad(n){return (n<10?'0':'')+n;}
+function fmtDay(iso){var d=new Date(/^\d{4}-\d{2}-\d{2}$/.test(iso)?iso+'T12:00:00':iso);return isNaN(d)?'':d.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});}
+
+/* ---------- connect ---------- */
+$('connect').onclick=function(){
+  var t=$('tok').value.trim(),m=$('setupMsg'),b=this;
+  if(!t){m.className='msg bad';m.textContent='Paste the key first.';return;}
+  if(!R.owner||!R.repo){m.className='msg bad';m.textContent='Open this page on her site so it knows where to post.';return;}
+  b.disabled=true;m.className='msg';m.textContent='Checking the key…';
+  Vault.seal(KEYS.pub,t).then(function(box){
+    m.textContent='Giving her studio its sealed copy…';
+    return putFile('vault/gh.json',JSON.stringify(box)+'\n','Connect publishing',t);
+  }).then(function(){
+    store('lb-gh',t);$('tok').value='';m.textContent='';b.disabled=false;toast('Connected');show();
+  }).catch(function(e){b.disabled=false;m.className='msg bad';m.textContent=e.message||'That didn’t work. Check your connection and try again.';});
+};
+
+/* ---------- write ---------- */
+$('when').onchange=function(){$('dateWrap').hidden=this.value!=='date';if(this.value==='date')$('date').focus();};
+$('text').oninput=function(){store('lb-draft',this.value||null);};
+$('from').oninput=function(){store('lb-from',this.value.trim()||null);};
+$('send').onclick=function(){
+  var text=$('text').value.replace(/\s+$/,''),from=$('from').value.trim()||'FEmm',m=$('sendMsg'),b=this,opens=null;
+  if(!text.trim()){m.className='msg bad';m.textContent='Write something first.';$('text').focus();return;}
+  if($('when').value==='date'){opens=$('date').value;if(!/^\d{4}-\d{2}-\d{2}$/.test(opens)){m.className='msg bad';m.textContent='Pick a date.';return;}if(opens<=$('date').min)opens=null;}
+  var at=new Date().toISOString(),id='n'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  b.disabled=true;m.className='msg';m.textContent='Sealing…';
+  Vault.seal(KEYS.pub,JSON.stringify({v:1,text:text,from:from,at:at})).then(function(box){
+    m.textContent='Sending…';
+    return putFile('vault/notes/'+id+'.json',JSON.stringify(box)+'\n','Add note');
+  }).then(function(){return loadIndex();}).then(function(list){
+    var entry={id:id,at:at};if(opens)entry.opens=opens;
+    return saveIndex(list.concat([entry]),'Add note to the list').then(function(){INDEX=list.concat([entry]);});
+  }).then(function(){
+    store('lb-sent-'+id,text);store('lb-draft',null);
+    $('text').value='';$('when').value='now';$('dateWrap').hidden=true;m.textContent='';b.disabled=false;
+    $('doneText').textContent=opens?'She’ll find it in her Library on '+fmtDay(opens)+'.':'It’ll be in her Library in about a minute.';
+    var link=siteRoot()+'studio.html#library';
+    $('waLink').href='https://wa.me/?text='+encodeURIComponent('I left you a note. It’s in your Library: '+link);
+    $('waLink').hidden=!!opens;
+    $('compose').hidden=true;$('doneBox').hidden=false;drawSent();
+  }).catch(function(e){b.disabled=false;m.className='msg bad';m.textContent=(e&&e.message)||'It didn’t send. Your words are still here; try again.';});
+};
+$('another').onclick=function(){$('doneBox').hidden=true;$('compose').hidden=false;$('text').focus();};
+
+/* ---------- sent ---------- */
+function drawSent(){
+  var ul=$('sent');ul.innerHTML='<li><span class="meta"><span class="p sealed">Loading…</span></span></li>';
+  loadIndex().then(function(list){
+    var p=LM.partsInTz(Date.now(),TZ),today=p.y+'-'+pad(p.m)+'-'+pad(p.d);
+    if(!list.length){ul.innerHTML='<li><span class="meta"><span class="p sealed">Nothing yet. Your first note will show up here.</span></span></li>';return;}
+    ul.innerHTML=list.slice().reverse().map(function(n){
+      var mine=read('lb-sent-'+n.id),later=n.opens&&n.opens>today;
+      return '<li><span class="meta"><span class="d">'+esc(fmtDay(n.at))+(later?' · <span class="later">she sees it '+esc(fmtDay(n.opens))+'</span>':'')+'</span>'+
+        (mine?'<span class="p">'+esc(mine)+'</span>':'<span class="p sealed">Sealed. Only she can read it.</span>')+'</span>'+
+        '<button class="btn small danger" data-del="'+esc(n.id)+'">Remove</button></li>';
+    }).join('');
+  }).catch(function(e){ul.innerHTML='<li><span class="meta"><span class="p sealed">'+esc(e.message||'Could not load the list.')+'</span></span></li>';});
+}
+$('sent').onclick=function(e){
+  var b=e.target.closest('[data-del]');if(!b)return;
+  if(!confirm('Remove this note from her Library?'))return;
+  var id=b.dataset.del;b.disabled=true;b.textContent='Removing…';
+  loadIndex().then(function(list){return saveIndex(list.filter(function(n){return n.id!==id;}),'Remove a note from the list');})
+  .then(function(){return delFile('vault/notes/'+id+'.json','Remove note');})
+  .then(function(){store('lb-sent-'+id,null);toast('Removed');drawSent();})
+  .catch(function(err){b.disabled=false;b.textContent='Remove';toast(err.message||'Could not remove it.');});
+};
+$('forget').onclick=function(){
+  if(!confirm('Forget the key on this device? Her studio keeps its own copy.'))return;
+  Object.keys(localStorage).forEach(function(k){if(/^lb-/.test(k))store(k,null);});
+  location.reload();
+};
+})();
+</script>
+</body>
+</html>

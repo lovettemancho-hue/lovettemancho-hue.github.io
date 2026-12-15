@@ -345,9 +345,19 @@ function drawBirthday(){
 function ownerEnvelope(){
   if(read('lm-owner')!=='1')return;
   var tz=D.meta.timezone,p=LM.partsInTz(NOW.ms,tz),env=$('envelope'),t=$('envText');
-  if(LM.isBirthday(p,D.meta.birthday)){t.textContent='A letter is waiting for you';env.classList.add('on');return;}
-  var left=LM.msUntilBirthday(NOW.ms,tz,D.meta.birthday);
-  if(left>0&&left<7*864e5){var d=Math.ceil(left/864e5);t.textContent='Something opens in '+d+(d===1?' day':' days');env.classList.add('on');}
+  if(LM.isBirthday(p,D.meta.birthday)){t.textContent='A letter is waiting for you';env.href='studio.html#letter';env.classList.add('on');return;}
+  function countdown(){
+    var left=LM.msUntilBirthday(NOW.ms,tz,D.meta.birthday);
+    if(left>0&&left<7*864e5){var d=Math.ceil(left/864e5);t.textContent='Something opens in '+d+(d===1?' day':' days');env.href='studio.html#letter';env.classList.add('on');}
+  }
+  /* a new note from FEmm, shown only on her own device */
+  var here='Africa/Douala';try{here=Intl.DateTimeFormat().resolvedOptions().timeZone||tz;}catch(e){}
+  var q=LM.partsInTz(NOW.ms,here),today=q.y+'-'+(q.m<10?'0':'')+q.m+'-'+(q.d<10?'0':'')+q.d;
+  fetch('vault/notes/index.json?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():{notes:[]};}).then(function(ix){
+    var fresh=(ix.notes||[]).filter(function(n){return n&&n.id&&(!n.opens||n.opens<=today)&&read('lm-note-'+n.id)!=='1';});
+    if(!fresh.length){countdown();return;}
+    t.textContent=fresh.length===1?'A note is waiting for you':fresh.length+' notes are waiting for you';env.href='studio.html#library';env.classList.add('on');
+  }).catch(countdown);
 }
 
 function render(){

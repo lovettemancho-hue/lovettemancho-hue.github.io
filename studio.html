@@ -124,6 +124,36 @@ details.item .body{padding:16px 14px 4px}
 .env.sealed{filter:saturate(.6);cursor:default}
 .env.new{box-shadow:0 0 0 3px rgba(232,190,85,.25)}
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--surf2);border:1px solid var(--hair2);padding:10px 16px;border-radius:999px;font-size:14px;z-index:90;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.lib-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:34px 0 12px}
+.lib-h h3{font-family:var(--serif);font-weight:500;font-size:26px;line-height:1.15}
+.lib-h span{font-size:13px;color:var(--faint)}
+.notes{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.nt{position:relative;text-align:left;background:var(--surf);border:1px solid var(--hair2);border-radius:14px;padding:14px 16px 16px;min-height:120px;display:flex;flex-direction:column;gap:8px}
+.nt:hover{border-color:var(--accb)}
+.nt .d{font-family:var(--mono);font-size:11.5px;color:var(--faint);letter-spacing:.06em;text-transform:uppercase}
+.nt .p{font-family:var(--serif);font-size:19px;line-height:1.35;color:var(--ink);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.nt .p.wait{color:var(--faint)}
+.nt.new{border-color:var(--accb);box-shadow:0 0 0 3px var(--accd)}
+.nt .nw{position:absolute;top:13px;right:14px;font-family:var(--mono);font-size:11px;color:var(--gold);letter-spacing:.06em}
+.kept{display:grid;gap:10px}
+.kept .row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--surf);border:1px solid var(--hair);border-radius:14px;padding:12px 14px}
+.kept .row b{font-family:var(--serif);font-size:22px;font-weight:500;min-width:64px}
+.kept .row .acts{display:flex;gap:8px;flex-wrap:wrap}
+.ov{position:fixed;inset:0;z-index:95;background:var(--bg);overflow-y:auto;display:flex;padding:64px 22px 40px}
+.ov-in{max-width:560px;width:100%;margin:auto;animation:ovIn .5s ease}
+@keyframes ovIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.ov .x{position:fixed;top:14px;right:14px;width:40px;height:40px;border-radius:50%;border:1px solid var(--hair2);font-size:20px;line-height:1;background:var(--bg)}
+.ov .eb{font-family:var(--mono);font-size:12px;letter-spacing:.14em;color:var(--faint);text-transform:uppercase;margin-bottom:22px;text-align:center}
+.ov .tx{font-family:var(--serif);font-size:clamp(22px,5.6vw,28px);line-height:1.45;color:var(--ink);white-space:pre-wrap;overflow-wrap:anywhere}
+.ov .sg{font-family:'Pinyon Script',cursive;font-size:36px;color:var(--acc);margin-top:20px;text-align:right}
+.ov .rule{width:120px;border-top:1px dashed var(--accb);margin:0 auto 26px}
+.ov img.card{width:min(320px,78vw);display:block;margin:0 auto 18px;border-radius:12px;box-shadow:0 20px 50px rgba(0,0,0,.6)}
+.ov .ctr{text-align:center}
+.conn{display:flex;align-items:center;gap:10px;color:var(--ink);font-size:14.5px;margin-bottom:14px}
+.conn i{width:9px;height:9px;border-radius:50%;background:#6FCF8E;box-shadow:0 0 0 3px rgba(111,207,142,.18);flex:none}
+.conn.off i{background:var(--faint);box-shadow:none}
+ol.steps{margin:0 0 16px 20px;color:var(--dim);font-size:14px;display:grid;gap:6px}
+ol.steps b{color:var(--ink);font-weight:600}
 .log{font-family:var(--mono);font-size:12.5px;color:var(--dim);background:var(--field);border-radius:10px;padding:12px;white-space:pre-wrap;margin-top:12px;max-height:240px;overflow:auto}
 
 @media (max-width:820px){
@@ -180,7 +210,8 @@ function store(k,v){try{if(v==null)localStorage.removeItem(k);else localStorage.
 function clone(o){return JSON.parse(JSON.stringify(o));}
 function toast(msg){var t=document.createElement('div');t.className='toast';t.setAttribute('role','status');t.textContent=msg;document.body.appendChild(t);setTimeout(function(){t.remove();},2600);}
 
-var PUB=null, D=null, KEYS=null, SES=null, LETTERS=[], NOW={ms:Date.now()}, TAB='content', SECTION='profile', NEWKEYS=null, NEWWISH=null;
+var PUB=null, D=null, KEYS=null, SES=null, LETTERS=[], NOTES=[], GHREMOTE=null, NOW={ms:Date.now()}, TAB='content', SECTION='profile', NEWKEYS=null, NEWWISH=null;
+var TOKEN_URL='https://github.com/settings/personal-access-tokens/new?name=Studio+publishing&description=Lets+the+studio+and+letterbox+publish+to+this+site&expires_in=none&contents=write';
 var MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
 
 /* ---------- preview clock: only on FEmm's device, for testing ---------- */
@@ -199,9 +230,12 @@ var boot=Promise.all([
   fetch('data.json?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();}),
   fetch('vault/keys.json?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;}),
   fetch('vault/index.json?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():{letters:[]};}).catch(function(){return {letters:[]};}),
-  clock()
+  clock(),
+  fetch('vault/notes/index.json?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():{notes:[]};}).catch(function(){return {notes:[]};}),
+  fetch('vault/gh.json?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;})
 ]).then(function(r){
   PUB=r[0];KEYS=r[1];LETTERS=(r[2].letters||[]).sort(function(a,b){return b.year-a.year;});NOW=r[3];
+  NOTES=(r[4].notes||[]).filter(function(n){return n&&n.id;});GHREMOTE=r[5]&&r[5].ct?r[5]:null;
   var lg=PUB.look&&PUB.look.logo||'seal';
   $('lockLogo').outerHTML=LM.logoSvg(lg,'onyx','class="logo" id="lockLogo"');
   if(!KEYS){$('lockMsg').textContent='The lock file is missing (vault/keys.json).';$('openBtn').disabled=true;}
@@ -235,7 +269,7 @@ function enter(){
   LM.setFavicon(D.look.logo,'onyx');
   LETTERS.forEach(function(L){var w=read('lm-wish-'+L.year);if(w&&!NEWWISH){fetch('vault/wishes/'+L.year+'.json',{method:'HEAD',cache:'no-store'}).then(function(r){if(!r.ok){NEWWISH={year:L.year,box:JSON.parse(w)};drawTabs();}}).catch(function(){});}});
   var due=dueLetter();
-  TAB=(location.hash==='#letter'||due)?'letters':'content';
+  TAB=(location.hash==='#letter'||location.hash==='#library'||due||unreadNotes().length)?'letters':'content';
   drawTabs();draw();
   var played=null;try{played=sessionStorage.getItem('lm-played-'+(due&&due.year));}catch(e){}
   if(due&&played!=='1'){try{sessionStorage.setItem('lm-played-'+due.year,'1');}catch(e){}openLetter(due.year);}
@@ -255,16 +289,14 @@ function letterState(L){
 function dueLetter(){return LETTERS.filter(function(L){var s=letterState(L);return s.open&&s.today;})[0]||null;}
 function unseen(){return LETTERS.filter(function(L){return letterState(L).open&&read('lm-seen-'+L.year)!=='1';}).length>0;}
 function fmtLeft(ms){var d=Math.floor(ms/864e5),h=Math.floor(ms%864e5/36e5),m=Math.floor(ms%36e5/6e4);return d?d+(d===1?' day ':' days ')+h+' h':h?h+' h '+m+' min':m+' min';}
-function openLetter(year){
-  var L=LETTERS.filter(function(x){return x.year===year;})[0];if(!L)return;
-  var st=letterState(L);if(!st.open){toast('This one opens in '+fmtLeft(st.left)+'.');return;}
+var LOADED={};
+function loadLetter(year){
+  if(LOADED[year])return LOADED[year];
   var base='vault/'+year+'/';
-  toast('Opening your letter…');
-  fetch(base+'letter.json?v='+Date.now(),{cache:'no-store'}).then(function(r){if(!r.ok)throw new Error('missing');return r.json();})
+  LOADED[year]=fetch(base+'letter.json?v='+Date.now(),{cache:'no-store'}).then(function(r){if(!r.ok)throw new Error('missing');return r.json();})
   .then(function(box){return Vault.openText(SES,box);})
   .then(function(txt){
-    var man=JSON.parse(txt);store('lm-seen-'+year,'1');drawTabs();
-    var cache={};
+    var man=JSON.parse(txt),cache={};
     function asset(id){
       if(cache[id])return cache[id];
       var a=(man.assets||[]).filter(function(x){return x.id===id;})[0];
@@ -273,13 +305,24 @@ function openLetter(year){
         .then(function(bytes){return URL.createObjectURL(new Blob([bytes],{type:a.type}));});
       return cache[id];
     }
+    return {man:man,asset:asset};
+  });
+  LOADED[year].catch(function(){delete LOADED[year];});
+  return LOADED[year];
+}
+function openLetter(year){
+  var L=LETTERS.filter(function(x){return x.year===year;})[0];if(!L)return;
+  var st=letterState(L);if(!st.open){toast('This one opens in '+fmtLeft(st.left)+'.');return;}
+  toast('Opening your letter…');
+  loadLetter(year).then(function(lt){
+    var man=lt.man,asset=lt.asset;store('lm-seen-'+year,'1');drawTabs();
     if(!window.Birthday){toast('The birthday page is missing (birthday.js).');return;}
     lastWish(year).then(function(lw){
       window.Birthday.play($('exp'),man,asset,{
         lastWish:lw,
         onWish:function(text){return Vault.seal(SES.pubJwk,JSON.stringify({year:year,text:text,at:new Date().toISOString()})).then(function(bx){
           NEWWISH={year:year,box:bx};store('lm-wish-'+year,JSON.stringify(bx));changed();
-          if(read('lm-gh')){return publishFiles([{path:'vault/wishes/'+year+'.json',bytes:new TextEncoder().encode(JSON.stringify(bx)+'\n')}]).then(function(){NEWWISH=null;drawTabs();return 'SEALED AND SAVED. SEE YOU NEXT YEAR.';},function(){return 'SEALED. PUBLISH IT FROM STUDIO TO KEEP IT.';});}
+          if(hasTok()){return publishFiles([{path:'vault/wishes/'+year+'.json',bytes:new TextEncoder().encode(JSON.stringify(bx)+'\n')}]).then(function(){NEWWISH=null;drawTabs();return 'SEALED AND SAVED. SEE YOU NEXT YEAR.';},function(){return 'SEALED. PUBLISH IT FROM STUDIO TO KEEP IT.';});}
           return 'SEALED. PUBLISH IT FROM STUDIO TO KEEP IT.';
         });},
         onClose:function(){if(TAB==='letters'||TAB==='publish')draw();}
@@ -302,28 +345,103 @@ function icsHref(){
     'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:Something\u2019s waiting for you','TRIGGER:PT0S','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n')+'\r\n';
   return 'data:text/calendar;charset=utf-8,'+encodeURIComponent(ics);
 }
-function lettersPane(){
-  if(!LETTERS.length)return '<div class="pane-h"><h2>Letters</h2></div><div class="note gray">No letters here yet.</div>';
-  var seal=LM.logoSvg('seal','onyx','class="seal"');
-  return '<div class="pane-h"><h2>Letters</h2><p>One for every birthday. Open any of them, any time.</p></div>'+
-    '<div class="note gray" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap"><span>Want a nudge at midnight on every birthday, wherever you are?</span><a class="btn small" id="icsBtn" href="'+icsHref()+'" download="birthday-letter-reminder.ics">Add to my calendar</a></div><div class="shelf">'+LETTERS.map(function(L){
+/* ---------- notes from FEmm ---------- */
+function pad2(n){return (n<10?'0':'')+n;}
+function todayHere(){var p=LM.partsInTz(NOW.ms,hereTz());return p.y+'-'+pad2(p.m)+'-'+pad2(p.d);}
+function liveNotes(){var t=todayHere();return NOTES.filter(function(n){return !n.opens||n.opens<=t;}).sort(function(a,b){return (b.opens||b.at||'')<(a.opens||a.at||'')?-1:1;});}
+function unreadNotes(){return liveNotes().filter(function(n){return read('lm-note-'+n.id)!=='1';});}
+var NOTEC={};
+function loadNote(id){
+  if(!NOTEC[id])NOTEC[id]=fetch('vault/notes/'+encodeURIComponent(id)+'.json',{cache:'no-cache'}).then(function(r){if(!r.ok)throw new Error('missing');return r.json();})
+    .then(function(b){return Vault.openText(SES,b);}).then(function(t){return JSON.parse(t);});
+  NOTEC[id].catch(function(){delete NOTEC[id];});
+  return NOTEC[id];
+}
+function fmtDay(iso){var d=new Date(/^\d{4}-\d{2}-\d{2}$/.test(iso)?iso+'T12:00:00':iso);return isNaN(d)?'':d.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});}
+function overlay(html){
+  closeOverlay();var o=document.createElement('div');o.className='ov';o.id='ov';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');
+  o.innerHTML='<button class="x" data-ov="close" aria-label="Close">×</button><div class="ov-in">'+html+'</div>';
+  document.body.appendChild(o);document.body.style.overflow='hidden';o.querySelector('.x').focus();
+  o.addEventListener('click',function(e){if(e.target===o||e.target.closest('[data-ov=close]'))closeOverlay();});
+  return o;
+}
+function closeOverlay(){var o=$('ov');if(o){o.remove();document.body.style.overflow='';}}
+document.addEventListener('keydown',function(e){if(e.key==='Escape')closeOverlay();});
+function showNote(id){
+  var n=NOTES.filter(function(x){return x.id===id;})[0];if(!n)return;
+  loadNote(id).then(function(m){
+    store('lm-note-'+id,'1');drawTabs();if(TAB==='letters')draw();
+    overlay('<p class="eb">A note from '+esc(m.from||'FEmm')+' · '+esc(fmtDay(n.opens||m.at||n.at))+'</p><div class="rule"></div><div class="tx">'+esc(m.text)+'</div><p class="sg">— '+esc(m.from||'FEmm')+'</p>');
+  }).catch(function(){toast('This note could not be opened.');});
+}
+function fillNotes(){
+  [].forEach.call(document.querySelectorAll('[data-prev]'),function(el){
+    loadNote(el.dataset.prev).then(function(m){el.classList.remove('wait');el.textContent=m.text;}).catch(function(){el.textContent='Could not open this one.';});
+  });
+}
+/* ---------- kept: her wishes and cards ---------- */
+function wishBox(year){
+  var local=read('lm-wish-'+year);
+  if(local)return Promise.resolve(JSON.parse(local));
+  return fetch('vault/wishes/'+year+'.json?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;});
+}
+function fillKept(){
+  [].forEach.call(document.querySelectorAll('[data-wishslot]'),function(el){
+    wishBox(+el.dataset.wishslot).then(function(b){if(b)el.innerHTML='<button class="btn small" data-act="wish" data-year="'+el.dataset.wishslot+'">Your wish</button>';});
+  });
+}
+function showWish(year){
+  wishBox(year).then(function(b){if(!b)throw new Error('none');return Vault.openText(SES,b);}).then(function(t){
+    var w=JSON.parse(t);
+    overlay('<p class="eb">What you wished · '+year+'</p><div class="rule"></div><div class="tx" style="text-align:center">'+esc(w.text)+'</div><p class="eb" style="margin-top:26px">Sealed '+esc(fmtDay(w.at||''))+'</p>');
+  }).catch(function(){toast('This wish could not be opened.');});
+}
+function showCard(year){
+  if(!window.Birthday||!Birthday.makeCard){toast('The card maker is missing.');return;}
+  var o=overlay('<p class="eb">Your card · '+year+'</p><p class="ctr" style="color:var(--dim)" id="cardWait">Making it…</p>');
+  loadLetter(year).then(function(lt){
+    var c=(lt.man.chapters||[]).filter(function(x){return x.type==='keepsake';})[0];
+    if(!c)throw new Error('no card');
+    return lt.asset(c.photo).then(function(u){return Birthday.makeCard(u,c,lt.man);});
+  }).then(function(url){
+    if(!$('ov'))return;
+    o.querySelector('.ov-in').innerHTML='<p class="eb">Your card · '+year+'</p><img class="card" alt="Your birthday card" src="'+url+'"><div class="ctr"><a class="btn gold" href="'+url+'" download="birthday-'+year+'.jpg">Save to your phone</a></div>';
+  }).catch(function(){var w=$('cardWait');if(w)w.textContent='This card could not be made.';});
+}
+function libraryPane(){
+  var seal=LM.logoSvg('seal','onyx','class="seal"'),ns=liveNotes(),opened=LETTERS.filter(function(L){return letterState(L).open;});
+  var h='<div class="pane-h"><h2>Library</h2><p>Every letter and note, and everything you’ve kept. Always here.</p></div>';
+  h+='<div class="lib-h"><h3>Notes from FEmm</h3>'+(ns.length?'<span>'+ns.length+(ns.length===1?' note':' notes')+'</span>':'')+'</div>';
+  h+=ns.length?'<div class="notes">'+ns.map(function(n){
+    var isNew=read('lm-note-'+n.id)!=='1';
+    return '<button class="nt'+(isNew?' new':'')+'" data-act="note" data-id="'+esc(n.id)+'">'+(isNew?'<span class="nw">NEW</span>':'')+'<span class="d">'+esc(fmtDay(n.opens||n.at))+'</span><span class="p wait" data-prev="'+esc(n.id)+'">Opening…</span></button>';
+  }).join('')+'</div>':'<div class="note gray">Nothing here yet. When FEmm leaves you a note, it lands here.</div>';
+  h+='<div class="lib-h"><h3>Birthday letters</h3><span>One for every birthday</span></div>';
+  h+='<div class="note gray" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap"><span>Want a nudge at midnight on every birthday, wherever you are?</span><a class="btn small" id="icsBtn" href="'+icsHref()+'" download="birthday-letter-reminder.ics">Add to my calendar</a></div>';
+  h+=LETTERS.length?'<div class="shelf">'+LETTERS.map(function(L){
     var s=letterState(L),isNew=s.open&&read('lm-seen-'+L.year)!=='1';
     return '<button class="env'+(s.open?'':' sealed')+(isNew?' new':'')+'" data-act="letter" data-year="'+L.year+'">'+seal+'<b>'+L.year+'</b><span>'+(s.open?(isNew?'New · tap to open':'Tap to open again'):'Sealed · opens in '+esc(fmtLeft(s.left)))+'</span></button>';
-  }).join('')+'</div>';
+  }).join('')+'</div>':'<div class="note gray">No letters here yet.</div>';
+  if(opened.length){
+    h+='<div class="lib-h"><h3>Kept</h3><span>Your cards and the wishes you sealed</span></div><div class="kept">'+opened.map(function(L){
+      return '<div class="row"><b>'+L.year+'</b><div class="acts"><button class="btn small" data-act="card" data-year="'+L.year+'">Your card</button><span data-wishslot="'+L.year+'"></span></div></div>';
+    }).join('')+'</div>';
+  }
+  return h;
 }
 
 /* ---------- tabs ---------- */
 function drawTabs(){
-  var tabs=[['letters','Letters'],['content','Content'],['look','Look'],['publish','Publish'],['settings','Settings']];
+  var tabs=[['letters','Library'],['content','Content'],['look','Look'],['publish','Publish'],['settings','Settings']];
   $('tabs').innerHTML=tabs.map(function(t){
-    var pip=(t[0]==='letters'&&unseen())||(t[0]==='publish'&&dirty());
+    var pip=(t[0]==='letters'&&(unseen()||unreadNotes().length>0))||(t[0]==='publish'&&dirty());
     return '<button role="tab" aria-selected="'+(TAB===t[0])+'" data-tab="'+t[0]+'">'+t[1]+(pip?'<i class="pip" aria-hidden="true"></i>':'')+'</button>';
   }).join('');
 }
 $('tabs').onclick=function(e){var b=e.target.closest('[data-tab]');if(!b)return;TAB=b.dataset.tab;drawTabs();draw();window.scrollTo(0,0);};
 function draw(){
   var p=$('pane');
-  if(TAB==='letters')p.innerHTML=lettersPane();
+  if(TAB==='letters'){p.innerHTML=libraryPane();if(SES){fillNotes();fillKept();}}
   else if(TAB==='content'){p.innerHTML=contentPane();var cur=p.querySelector('.side [aria-current=true]');if(cur&&cur.scrollIntoView)cur.scrollIntoView({block:'nearest',inline:'center'});}
   else if(TAB==='look')p.innerHTML=lookPane();
   else if(TAB==='publish')p.innerHTML=publishPane();
@@ -507,15 +625,46 @@ function changes(){
   if(NEWWISH)out.push('your sealed birthday wish');
   return out;
 }
+function ghBox(){var l=read('lm-gh');if(l){try{return JSON.parse(l);}catch(e){}}return GHREMOTE;}
+function hasTok(){return !!ghBox();}
+function ghErr(path,res,j){
+  var e=res.status===401?new Error('The publishing key has expired or was removed. Connect a new one under “Publishing straight from here”.')
+    :(res.status===403||res.status===404)?new Error(path+': the publishing key can’t write to this site. It needs Contents: Read and write on this repository.')
+    :new Error(path+': '+(j&&j.message||res.status));
+  e.status=res.status;return e;
+}
+function connectTok(tok){
+  return Vault.seal(SES.pubJwk,tok).then(function(bx){
+    var prev=read('lm-gh');store('lm-gh',JSON.stringify(bx));
+    return publishFiles([{path:'vault/gh.json',bytes:new TextEncoder().encode(JSON.stringify(bx)+'\n')}]).then(function(){GHREMOTE=bx;},function(e){store('lm-gh',prev);throw e;});
+  });
+}
+function disconnectTok(){
+  return withTok(function(tok,H,api){
+    return fetch(api+'vault/gh.json?ref='+encodeURIComponent(repoGuess().branch),{headers:H,cache:'no-store'}).then(function(g){return g.ok?g.json():null;}).then(function(cur){
+      if(!cur)return;return fetch(api+'vault/gh.json',{method:'DELETE',headers:H,body:JSON.stringify({message:'Studio: disconnect publishing',sha:cur.sha,branch:repoGuess().branch})});
+    });
+  }).then(function(){store('lm-gh',null);GHREMOTE=null;});
+}
+function withTok(fn){
+  var box=ghBox(),r=repoGuess();
+  if(!box||!r.owner||!r.repo)return Promise.reject(new Error('Publishing isn’t connected yet.'));
+  return Vault.openText(SES,box).then(function(tok){
+    var H={'Authorization':'Bearer '+tok,'Accept':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'};
+    return fn(tok,H,'https://api.github.com/repos/'+encodeURIComponent(r.owner)+'/'+encodeURIComponent(r.repo)+'/contents/');
+  });
+}
 function publishPane(){
-  var c=changes(),r=repoGuess(),hasTok=!!read('lm-gh');
+  var c=changes(),r=repoGuess(),hasTok=!!ghBox();
   return '<div class="pane-h"><h2>Publish</h2><p>Your edits live on this device until you publish them.</p></div>'+
     '<div class="panel"><h3>What will change</h3>'+(c.length?'<ul style="margin:0 0 16px 18px;color:var(--dim)">'+c.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul>':'<p style="color:var(--dim);margin-bottom:16px">Nothing yet. Everything here matches the live site.</p>')+
-      '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px"><button class="btn gold" data-act="publish"'+(c.length?'':' disabled')+'>'+(hasTok?'Publish now':'Publish (set up below first)')+'</button><button class="btn" data-act="download"'+(c.length?'':' disabled')+'>Download the files instead</button>'+(c.length?'<button class="btn danger" data-act="discard">Discard my changes</button>':'')+'</div><div class="log" id="plog" hidden></div></div>'+
-    '<div class="panel"><h3>Publishing straight from here</h3><p style="color:var(--dim);font-size:14px;margin-bottom:14px">One-time setup on each device. On GitHub, open <b>Settings → Developer settings → Personal access tokens → Fine-grained tokens</b>, create a token for just this one repository, and give it <b>Contents: Read and write</b>. Paste it here. It’s stored on this device, locked with your passphrase.</p>'+
-      '<div class="two">'+F2('repo_owner','GitHub user',r.owner)+F2('repo_repo','Repository',r.repo)+'</div>'+F2('repo_branch','Branch',r.branch)+
-      '<label class="f"><span>Token</span><input id="ghTok" type="password" autocomplete="off" placeholder="'+(hasTok?'Saved. Paste a new one to replace it.':'github_pat_…')+'"></label>'+
-      '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px"><button class="btn" data-act="savetok">Save token</button>'+(hasTok?'<button class="btn danger" data-act="forgettok">Forget token</button>':'')+'</div></div>'+
+      '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px"><button class="btn gold" data-act="publish"'+(c.length?'':' disabled')+'>'+(hasTok?'Publish now':'Publish (connect below first)')+'</button><button class="btn" data-act="download"'+(c.length?'':' disabled')+'>Download the files instead</button>'+(c.length?'<button class="btn danger" data-act="discard">Discard my changes</button>':'')+'</div><div class="log" id="plog" hidden></div></div>'+
+    '<div class="panel"><h3>Publishing straight from here</h3>'+
+      (hasTok?'<p class="conn"><i></i>Connected. Publish works on any phone or laptop you open your studio on.</p>':'<p class="conn off"><i></i>Not connected yet. Set it up once and it works on all your devices.</p>')+
+      '<ol class="steps"><li>Open <a href="'+TOKEN_URL+'" target="_blank" rel="noopener">this GitHub page ↗</a> (name and permission are filled in).</li><li>Under <b>Repository access</b>, pick <b>Only select repositories</b> → <b>'+esc(r.repo||'your site')+'</b>.</li><li>Tap <b>Generate token</b>, copy it, paste it below.</li></ol>'+
+      '<label class="f"><span>'+(hasTok?'Replace the key':'Publishing key')+'</span><input id="ghTok" type="password" autocomplete="off" placeholder="github_pat_…"><small>It’s locked with your passphrase before it’s saved, so only your studio can use it.</small></label>'+
+      '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px"><button class="btn" data-act="savetok">'+(hasTok?'Replace key':'Connect')+'</button>'+(hasTok?'<button class="btn danger" data-act="forgettok">Disconnect</button>':'')+'</div>'+
+      '<details style="margin-bottom:16px"><summary style="cursor:pointer;color:var(--faint);font-size:13px">Repository details</summary><div style="margin-top:12px"><div class="two">'+F2('repo_owner','GitHub user',r.owner)+F2('repo_repo','Repository',r.repo)+'</div>'+F2('repo_branch','Branch',r.branch)+'<button class="btn small" data-act="saverepo" style="margin-bottom:12px">Save details</button></div></details></div>'+
     '<div class="panel"><h3>Without a token</h3><p style="color:var(--dim);font-size:14px;margin-bottom:16px">Use <b>Download the files instead</b>, then on GitHub open your repository, choose <b>Add file → Upload files</b>, drop them in (keep the folder names shown in each file name) and commit. The site updates in about a minute.</p></div>';
 }
 function F2(id,label,val){return '<label class="f"><span>'+esc(label)+'</span><input id="'+id+'" value="'+esc(val)+'"></label>';}
@@ -534,7 +683,7 @@ function finishFiles(out,data){
 }
 function logp(s){var l=$('plog');if(!l)return;l.hidden=false;l.textContent+=s+'\n';l.scrollTop=1e9;}
 function publish(){
-  var box=read('lm-gh');if(!box){toast('Save a token below first, or download the files.');return;}
+  if(!hasTok()){toast('Connect publishing below first, or download the files.');return;}
   var r=repoGuess();if(!r.owner||!r.repo){toast('Fill in the GitHub user and repository.');return;}
   var files;
   logp('Publishing to '+r.owner+'/'+r.repo+' ('+r.branch+')…');
@@ -542,20 +691,17 @@ function publish(){
       D.meta.portrait=files[0].data.meta.portrait;PUB=clone(D);NEWKEYS=null;NEWWISH=null;store('lm-draft',null);
       logp('Done. The live site updates in about a minute.');toast('Published');drawTabs();
       $('saveState').textContent='Saved on this device';
-  }).catch(function(e){logp('✕ '+e.message);logp('Nothing after this line was published. If the token expired, make a new one.');});
+  }).catch(function(e){logp('✕ '+e.message);logp('Nothing after this line was published.');});
 }
 function publishFiles(files,log){
   log=log||function(){};
-  var box=read('lm-gh'),r=repoGuess();
-  if(!box||!r.owner||!r.repo)return Promise.reject(new Error('Publishing is not set up on this device.'));
-  return Vault.openText(SES,JSON.parse(box)).then(function(tok){
-    var H={'Authorization':'Bearer '+tok,'Accept':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'};
-    var api='https://api.github.com/repos/'+encodeURIComponent(r.owner)+'/'+encodeURIComponent(r.repo)+'/contents/';
+  var r=repoGuess();
+  return withTok(function(tok,H,api){
     return files.reduce(function(p,f){return p.then(function(){
       var url=api+f.path.split('/').map(encodeURIComponent).join('/');
       return fetch(url+'?ref='+encodeURIComponent(r.branch),{headers:H,cache:'no-store'}).then(function(g){return g.ok?g.json():null;}).then(function(cur){
         return fetch(url,{method:'PUT',headers:H,body:JSON.stringify({message:'Studio: update '+f.path,content:Vault.b64(f.bytes),branch:r.branch,sha:cur&&cur.sha||undefined})});
-      }).then(function(res){if(!res.ok)return res.json().then(function(j){throw new Error(f.path+': '+(j.message||res.status));});log('✓ '+f.path);});
+      }).then(function(res){if(!res.ok)return res.json().catch(function(){return null;}).then(function(j){throw ghErr(f.path,res,j);});log('✓ '+f.path);});
     });},Promise.resolve());
   });
 }
@@ -607,6 +753,9 @@ $('pane').addEventListener('click',function(e){
   var a=b.dataset.act;
   if(b.closest('summary'))e.preventDefault();
   if(a==='letter'){openLetter(+b.dataset.year);return;}
+  if(a==='note'){showNote(b.dataset.id);return;}
+  if(a==='wish'){showWish(+b.dataset.year);return;}
+  if(a==='card'){showCard(+b.dataset.year);return;}
   if(a==='todo'){var o=get(b.dataset.path);delete o.todo;changed(true);return;}
   if(a==='up'||a==='down'||a==='del'){var L=get(b.dataset.list),i=+b.dataset.i;
     if(a==='del'){if(!confirm('Delete this?'))return;var gone=L.splice(i,1)[0];if(b.dataset.list==='projects'&&gone)['work','research'].forEach(function(l){var arr=D.lenses[l].projects||[],x=arr.indexOf(gone.id);if(x>-1)arr.splice(x,1);});}
@@ -628,10 +777,13 @@ $('pane').addEventListener('click',function(e){
   if(a==='publish'){publish();return;}
   if(a==='download'){download();return;}
   if(a==='discard'){if(!confirm('Throw away every change since your last publish?'))return;D=clone(PUB);NEWKEYS=null;store('lm-draft',null);changed(true);return;}
-  if(a==='savetok'){var tok=$('ghTok').value.trim();var rr2={owner:$('repo_owner').value.trim(),repo:$('repo_repo').value.trim(),branch:$('repo_branch').value.trim()||'main'};store('lm-repo',JSON.stringify(rr2));
-    if(!tok){toast('Repository saved.');return;}
-    Vault.seal(SES.pubJwk,tok).then(function(bx){store('lm-gh',JSON.stringify(bx));toast('Token saved, locked with your passphrase.');draw();});return;}
-  if(a==='forgettok'){store('lm-gh',null);toast('Token forgotten on this device.');draw();return;}
+  if(a==='saverepo'){store('lm-repo',JSON.stringify({owner:$('repo_owner').value.trim(),repo:$('repo_repo').value.trim(),branch:$('repo_branch').value.trim()||'main'}));toast('Saved.');draw();return;}
+  if(a==='savetok'){var tok=$('ghTok').value.trim();if(!tok){toast('Paste the key first.');return;}
+    b.disabled=true;b.textContent='Connecting…';
+    connectTok(tok).then(function(){toast('Connected. Publishing works on all your devices now.');draw();},function(e){b.disabled=false;b.textContent=hasTok()?'Replace key':'Connect';
+      logp('✕ '+(e.status===401?'GitHub didn’t accept that key. Copy it again and paste the whole thing.':e.message));toast('That key didn’t work. Details above.');});return;}
+  if(a==='forgettok'){if(!confirm('Disconnect publishing on all your devices?'))return;
+    disconnectTok().then(function(){toast('Disconnected.');draw();},function(e){store('lm-gh',null);GHREMOTE=null;toast('Disconnected here. '+e.message);draw();});return;}
   if(a==='newpass'){var p1=$('np1').value,p2=$('np2').value,msg=$('npMsg');
     if(p1.length<10){msg.textContent='Make it at least 10 characters. Four words works well.';return;}
     if(p1!==p2){msg.textContent='The two don’t match.';return;}
