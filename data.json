@@ -1,0 +1,535 @@
+{
+  "version": 1,
+  "meta": {
+    "name": "Lovette F. Mancho",
+    "first": "Lovette",
+    "last": "Mancho",
+    "monogram": "LM",
+    "handle": "lovette.sec",
+    "location": "Douala, Cameroon",
+    "timezone": "Africa/Douala",
+    "birthday": "12-18",
+    "email": "lovettemancho@gmail.com",
+    "phoneSealed": {
+      "v": 1,
+      "epk": {
+        "kty": "EC",
+        "crv": "P-256",
+        "x": "CSgQKb8usbrAEa6afzdMh1YSZ0LwZ4nXCaQrEwRyLSU",
+        "y": "9N2KW7ZsRj6-tkfeSqdJqV3RasFnIEYLTU0_Gxr0z4c"
+      },
+      "salt": "s42LO45uL19jKhc5iZstwQ==",
+      "iv": "/LPbZOVA2KepMKVD",
+      "ct": "JUurUBejgu+c4lJB83iO46gyz6Qo7GyDSgJo6n6+BTc="
+    },
+    "showPhone": false,
+    "phoneHiddenNote": "Prefer a call? Email me and I’ll share my number.",
+    "phoneHiddenLabel": "Ask for my number",
+    "linkedin": "https://www.linkedin.com/in/lovette-mancho/",
+    "github": "https://github.com/lovettemancho-hue",
+    "devto": "https://dev.to/lovettemancho-hue",
+    "portrait": "assets/portrait.jpg",
+    "portraitAlt": "Lovette Mancho"
+  },
+  "look": {
+    "theme": "onyx",
+    "logo": "seal",
+    "handleStyle": "cursor",
+    "visitorThemes": true,
+    "lensDefault": "work",
+    "birthdayPublic": true,
+    "months": {
+      "mode": "follow",
+      "allYear": null,
+      "intensity": "subtle",
+      "perMonth": {},
+      "reroll": {}
+    }
+  },
+  "lenses": {
+    "work": {
+      "label": "Work",
+      "eyebrow": "Software engineer · Douala, Cameroon",
+      "tokens": [
+        "full_stack",
+        "ai",
+        "security"
+      ],
+      "lead": "I design, build and deploy AI-powered products on my own, from first idea to live users, and I bring hands-on network security skills to everything I ship.",
+      "status": "Open to remote roles in full-stack, AI or security engineering",
+      "about": [
+        "I've shipped a production WhatsApp bot, an AI financial companion now in closed testing, and client systems on Google Cloud, Firebase, Railway and Vercel.",
+        "I bring hands-on network security skills (firewalls, IDS, VPNs) and two years of startup experience in project management and UI/UX. I'm looking for a remote role in full-stack, AI or security engineering."
+      ],
+      "sections": [
+        "about",
+        "projects",
+        "experience",
+        "skills",
+        "education",
+        "contact"
+      ],
+      "projects": [
+        "kova",
+        "wabot",
+        "nsl",
+        "folio",
+        "ascendia",
+        "secure-ecom",
+        "farm",
+        "iot"
+      ]
+    },
+    "research": {
+      "label": "Research",
+      "eyebrow": "Software engineering graduate · Cybersecurity research",
+      "tokens": [
+        "network_security",
+        "adversarial_ml",
+        "ids"
+      ],
+      "lead": "I'm preparing for graduate research in cybersecurity. My aim is to make network intrusion detection reliable when attackers deliberately try to fool machine-learning models.",
+      "status": "Preparing for graduate research in cybersecurity",
+      "about": [
+        "I bring hands-on experience building and defending a segmented test network (firewall, IDS, VPN), plus a record of shipping AI-powered software end to end.",
+        "I want to join a research group working on AI-driven threat intelligence and the security of distributed and cyber-physical systems."
+      ],
+      "sections": [
+        "about",
+        "research",
+        "projects",
+        "education",
+        "experience",
+        "skills",
+        "contact"
+      ],
+      "projects": [
+        "nsl",
+        "ascendia",
+        "kova",
+        "iot",
+        "farm",
+        "secure-ecom"
+      ]
+    }
+  },
+  "stats": [
+    {
+      "value": "3.67/5.00",
+      "label": "CGPA, Second Class Upper",
+      "lens": [
+        "research"
+      ],
+      "hidden": false
+    },
+    {
+      "value": "18.5/20",
+      "label": "Final-year project grade",
+      "lens": [
+        "work",
+        "research"
+      ],
+      "hidden": false
+    },
+    {
+      "value": "EN · FR",
+      "label": "Fluent, plus Mandarin (HSK 1)",
+      "lens": [
+        "work",
+        "research"
+      ],
+      "hidden": false
+    },
+    {
+      "value": "2024",
+      "label": "Shipping independently since",
+      "lens": [
+        "work",
+        "research"
+      ],
+      "hidden": false
+    }
+  ],
+  "research": {
+    "title": "Research interests",
+    "items": [
+      {
+        "title": "Adversarial machine learning",
+        "body": "Robust network intrusion detection (NIDS) that holds up when attackers try to fool the model."
+      },
+      {
+        "title": "Real-time anomaly detection",
+        "body": "In distributed and cyber-physical systems."
+      },
+      {
+        "title": "AI-driven threat intelligence",
+        "body": "Using machine learning to find and explain threats sooner."
+      },
+      {
+        "title": "Applied network security",
+        "body": "Segmentation, IDS/IPS and secure tunnelling."
+      }
+    ]
+  },
+  "projects": [
+    {
+      "id": "kova",
+      "title": "Kova",
+      "subtitle": "AI financial companion",
+      "kind": "Personal project",
+      "status": "Closed testing",
+      "period": "2026 – present",
+      "category": "AI · FinTech",
+      "summary": "A conversational finance coach built on Gemini and Firebase that teaches financial literacy in a calm, conversational way.",
+      "bullets": [
+        "For the PayPal AI Hackathon (2026), added a “Money Check-in” that flags unknown charges and forgotten subscriptions, and acts only after the user confirms.",
+        "Imports PayPal, bank and wallet CSV statements."
+      ],
+      "stack": [
+        "Gemini",
+        "Firebase",
+        "TypeScript",
+        "PayPal"
+      ],
+      "link": "https://github.com/Kova-Finance/Kova-Finance-kova-hackathon",
+      "linkLabel": "Hackathon repo"
+    },
+    {
+      "id": "wabot",
+      "title": "Community WhatsApp bot",
+      "subtitle": "",
+      "kind": "Personal project",
+      "status": "In production",
+      "period": "2026",
+      "category": "AI · Automation",
+      "summary": "A bilingual English/French bot with 20+ commands, a 300-title library, AI recommendations, scheduled posts and admin moderation.",
+      "bullets": [],
+      "stack": [
+        "Docker",
+        "whatsapp-web.js",
+        "Anthropic API",
+        "Railway"
+      ],
+      "link": "",
+      "linkLabel": ""
+    },
+    {
+      "id": "nsl",
+      "title": "Network Security Lab",
+      "subtitle": "Firewall, IDS and VPN",
+      "kind": "Open lab, written up in public",
+      "status": "Ongoing",
+      "period": "2026 – present",
+      "category": "Security",
+      "summary": "A segmented test network (Kali attacker, pfSense CE firewall, Metasploitable2 target), built, attacked and documented step by step.",
+      "bullets": [
+        "Verified default-deny behaviour using state counters and packet-loss evidence.",
+        "Deployed Suricata IDS with the Emerging Threats Open ruleset; fixed a package ABI mismatch by upgrading pfSense 2.7.2 → 2.8.1.",
+        "Configured a WireGuard VPN and showed the effect of encryption by comparing Wireshark captures inside and outside the tunnel.",
+        "Traced misleading “filtered” Nmap results to a routing fault on the attacker host, not the firewall.",
+        "Next: generating labelled attack traffic for IDS rule-writing and detection experiments."
+      ],
+      "stack": [
+        "pfSense",
+        "Suricata",
+        "WireGuard",
+        "Nmap",
+        "Wireshark",
+        "Kali Linux"
+      ],
+      "link": "https://github.com/lovettemancho-hue/network-security-lab",
+      "linkLabel": "Lab write-ups"
+    },
+    {
+      "id": "folio",
+      "title": "Folio",
+      "subtitle": "Android reading app",
+      "kind": "Personal project",
+      "status": "",
+      "period": "2026",
+      "category": "Mobile",
+      "summary": "A PDF, EPUB, TXT and MOBI reader with stats, goals, highlights and a PIN lock, packaged for Google Play as a Trusted Web Activity with a freemium paywall.",
+      "bullets": [],
+      "stack": [
+        "PWA",
+        "Trusted Web Activity",
+        "Google Play"
+      ],
+      "link": "",
+      "linkLabel": ""
+    },
+    {
+      "id": "ascendia",
+      "title": "Ascendia",
+      "subtitle": "Financial and budgeting platform",
+      "kind": "Final-year project",
+      "status": "Graded 18.5/20",
+      "period": "Nov 2024 – May 2025",
+      "category": "FinTech",
+      "summary": "A personal-finance platform with expense tracking, budgeting and guided financial advice.",
+      "bullets": [],
+      "stack": [],
+      "link": "",
+      "linkLabel": ""
+    },
+    {
+      "id": "secure-ecom",
+      "title": "Secure e-commerce platform",
+      "subtitle": "",
+      "kind": "Hackathon project (team)",
+      "status": "",
+      "period": "Aug 2024",
+      "category": "Security",
+      "summary": "Co-built a secure marketplace with a team, under hackathon time pressure.",
+      "bullets": [],
+      "stack": [],
+      "link": "",
+      "linkLabel": "",
+      "todo": "Add which security parts you built (for example authentication, input validation, encrypted storage)."
+    },
+    {
+      "id": "farm",
+      "title": "Farm-to-buyer marketplace",
+      "subtitle": "",
+      "kind": "Second-year defence project",
+      "status": "",
+      "period": "Aug 2024",
+      "category": "AgTech",
+      "summary": "Developed the first phase of a platform linking farmers directly to buyers, to improve market access for agricultural products.",
+      "bullets": [],
+      "stack": [],
+      "link": "",
+      "linkLabel": ""
+    },
+    {
+      "id": "iot",
+      "title": "IoT water-level monitor",
+      "subtitle": "",
+      "kind": "Labred Enterprise internship",
+      "status": "",
+      "period": "2023",
+      "category": "IoT · Embedded",
+      "summary": "An Arduino sensor system that measures and monitors tank water levels.",
+      "bullets": [],
+      "stack": [
+        "Arduino",
+        "C/C++"
+      ],
+      "link": "",
+      "linkLabel": ""
+    }
+  ],
+  "experience": [
+    {
+      "id": "founder",
+      "role": "Founder & Full-Stack Developer",
+      "org": "Independent",
+      "place": "Remote",
+      "start": "2024",
+      "end": "present",
+      "lens": [
+        "work",
+        "research"
+      ],
+      "bullets": [
+        "Build and ship AI products end to end: architecture, code, cloud deployment, payments and launch.",
+        "Designed a design system and built the website for Ace Technologies Global (Lagos), deployed on Vercel.",
+        "Built a Power BI dashboard with DAX measures tracking RAIDD-log KPIs, fed from SharePoint-hosted Excel.",
+        "Scoped a client's betting platform: architecture, phased delivery, pricing and risks (wallet transactions, Paystack webhooks).",
+        "Offer WhatsApp assistants to small businesses for orders, payments, bookings, stock and customer questions, marketed in English and French."
+      ]
+    },
+    {
+      "id": "acewithfun",
+      "role": "Technical Project Manager",
+      "org": "AceWithFun (EdTech startup)",
+      "place": "Remote",
+      "start": "2025-04",
+      "end": "present",
+      "lens": [
+        "work",
+        "research"
+      ],
+      "bullets": [
+        "Lead new learning features from concept to deployment using agile sprints.",
+        "Coordinate a remote team of developers, content creators and UI/UX designers against milestone dates.",
+        "Built Launchpad Landing, the company's Next.js platform, on Firebase App Hosting."
+      ]
+    },
+    {
+      "id": "delivo",
+      "role": "UI/UX & Front-End Developer",
+      "org": "Delivo (e-commerce startup)",
+      "place": "",
+      "start": "2024-08",
+      "end": "present",
+      "lens": [
+        "work",
+        "research"
+      ],
+      "bullets": [
+        "Ran user and market research to shape a marketplace UI for Cameroonian buyers and sellers.",
+        "Build front-end components for a secure, scalable marketplace built from scratch."
+      ]
+    },
+    {
+      "id": "zeego",
+      "role": "IT Support Technician",
+      "org": "Zeego Cameroon",
+      "place": "",
+      "start": "2025-05",
+      "end": "",
+      "lens": [
+        "work",
+        "research"
+      ],
+      "bullets": [
+        "Diagnosed and fixed staff hardware and software faults; carried out routine system maintenance."
+      ],
+      "todo": "Add the month you finished here."
+    },
+    {
+      "id": "chuz",
+      "role": "Social Media Manager",
+      "org": "Chuz Automobile",
+      "place": "",
+      "start": "2024-06",
+      "end": "",
+      "lens": [
+        "work"
+      ],
+      "bullets": [
+        "Planned and produced social content to raise brand visibility."
+      ],
+      "todo": "Add the month you finished here."
+    },
+    {
+      "id": "labred",
+      "role": "Embedded Systems Intern",
+      "org": "Labred Enterprise",
+      "place": "",
+      "start": "2023-09",
+      "end": "2023-12",
+      "lens": [
+        "work",
+        "research"
+      ],
+      "bullets": [
+        "Built an Arduino IoT system that monitors tank water levels; supported electronics troubleshooting."
+      ]
+    }
+  ],
+  "skills": [
+    {
+      "group": "Security",
+      "items": [
+        "pfSense",
+        "Suricata IDS/IPS",
+        "WireGuard",
+        "Nmap",
+        "Wireshark",
+        "Kali Linux",
+        "Metasploitable",
+        "Network segmentation"
+      ]
+    },
+    {
+      "group": "Languages",
+      "items": [
+        "Python",
+        "JavaScript",
+        "TypeScript",
+        "SQL",
+        "HTML/CSS",
+        "C/C++ (Arduino)"
+      ]
+    },
+    {
+      "group": "Frameworks",
+      "items": [
+        "Next.js",
+        "React",
+        "FastAPI",
+        "Node.js"
+      ]
+    },
+    {
+      "group": "Cloud & DevOps",
+      "items": [
+        "Google Cloud Run",
+        "Firebase (Functions, Hosting, Secret Manager)",
+        "Railway",
+        "Vercel",
+        "Docker",
+        "GitHub"
+      ]
+    },
+    {
+      "group": "AI",
+      "items": [
+        "Gemini API",
+        "Anthropic API",
+        "Chatbots and agents",
+        "WhatsApp automation",
+        "OCR pipelines"
+      ]
+    },
+    {
+      "group": "Data, design & systems",
+      "items": [
+        "Power BI (DAX)",
+        "Data mining",
+        "UI/UX research and prototyping",
+        "Linux",
+        "VirtualBox"
+      ]
+    }
+  ],
+  "education": [
+    {
+      "id": "sui",
+      "school": "Stalwart University Institute (SUI)",
+      "place": "Douala, Cameroon",
+      "degree": "B.Tech Software Engineering",
+      "start": "",
+      "end": "2025",
+      "grade": "Second Class Upper · CGPA 3.67/5.00 (overall average 14.70/20)",
+      "notes": [
+        "Capstone: Ascendia, an interactive financial literacy and advisory platform, graded 18.5/20.",
+        "Relevant coursework: AI with Python, Data Warehousing & Mining, Advanced Operating Systems, Database Administration."
+      ],
+      "todo": "Add the year you started.",
+      "showGrade": true
+    }
+  ],
+  "certifications": [
+    {
+      "name": "Introduction to Cybersecurity",
+      "issuer": "Cisco Networking Academy",
+      "year": "2026"
+    },
+    {
+      "name": "Cyber Security Job Simulation (forensics)",
+      "issuer": "Deloitte Australia, via Forage",
+      "year": "2024"
+    }
+  ],
+  "languages": [
+    {
+      "name": "English",
+      "level": "Fluent"
+    },
+    {
+      "name": "French",
+      "level": "Fluent"
+    },
+    {
+      "name": "Mandarin Chinese",
+      "level": "Beginner (HSK 1)"
+    }
+  ],
+  "contact": {
+    "heading": "Let's build something careful.",
+    "body": "The fastest way to reach me is email. I reply in English or French."
+  }
+}
