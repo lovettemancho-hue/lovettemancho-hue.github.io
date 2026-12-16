@@ -96,7 +96,7 @@
   '.lb p{font-family:"Cormorant Garamond",Georgia,serif;font-size:22px;margin-top:14px;text-align:center}' +
   /* wishes */
   '.ws{list-style:none;padding:0;margin:10px auto 0;max-width:520px;text-align:left}' +
-  '.ws li{display:flex;gap:14px;align-items:flex-start;font-family:"Cormorant Garamond",Georgia,serif;font-size:clamp(21px,5vw,25px);line-height:1.4;margin-bottom:18px;opacity:0;animation:slUp .9s ease forwards}' +
+  '.ws li{display:flex;gap:14px;align-items:flex-start;font-family:"Cormorant Garamond",Georgia,serif;font-size:clamp(20px,4.8vw,24px);line-height:1.38;margin-bottom:14px;opacity:0;animation:slUp .9s ease forwards}' +
   '.ws svg{width:18px;height:18px;flex:none;margin-top:8px;color:#E8BE55}' +
   /* candle */
   '.cd{width:150px;height:260px;margin:6px auto 8px;position:relative;cursor:pointer}' +
@@ -443,7 +443,7 @@
        - on a first visit, Next fills up over a short reading time before it works
        - some pages hold Next until she's done them (letter, cards, candle)
        Pages she's already seen, and replays after the end, are never held. */
-    var busy = false, visited = {}, holds = 0, timeOk = true, free = false, why = '', timer = null, gateT = null;
+    var busy = false, visited = {}, holds = [], timeOk = true, free = false, timer = null, gateT = null;
     var IDS = { type: 1, poster: 1, video: 1, then: 1, now: 1, photo: 1, image: 1, id: 1 };
     function words(c) {
       var n = 0;
@@ -456,7 +456,8 @@
       if (c.type === 'cards' || c.type === 'candle') ms = 1500;
       return ms;
     }
-    function locked() { return !free && (!timeOk || holds > 0); }
+    function pending() { return holds.filter(function (h) { return !h.done; }); }
+    function locked() { return !free && (!timeOk || pending().length > 0); }
     function refresh() {
       var l = locked();
       nextB.classList.toggle('wait', l); nextB.classList.toggle('filling', l && !timeOk);
@@ -464,7 +465,7 @@
       if (!l) { gateEl.classList.remove('on'); }
     }
     function nudge() {
-      gateEl.textContent = holds > 0 && why ? why : 'TAKE YOUR TIME WITH THIS ONE';
+      var p = pending(); gateEl.textContent = p.length ? p[0].msg : 'TAKE YOUR TIME WITH THIS ONE';
       gateEl.classList.add('on'); nextB.classList.remove('nudge'); void nextB.offsetWidth; nextB.classList.add('nudge');
       clearTimeout(gateT); gateT = setTimeout(function () { gateEl.classList.remove('on'); }, 2600);
     }
@@ -481,11 +482,18 @@
       if (ctx && ctx.cleanup) ctx.cleanup();
       var old = cur; i = n;
       var ch = el('div', 'bx-ch');
-      holds = 0; why = ''; clearTimeout(timer); clearTimeout(gateT); gateEl.classList.remove('on');
+      holds = []; clearTimeout(timer); clearTimeout(gateT); gateEl.classList.remove('on');
       free = !!opts.free || !!visited[n]; visited[n] = true;
       ctx = { root: box, man: man, asset: asset, opts: opts, next: function () { if (n === i) go(i + 1); }, close: close, scroller: ch, hideNext: false,
-        hold: function (msg) { var done = false; holds++; if (msg && !why) why = msg; refresh(); return function () { if (done) return; done = true; holds--; refresh(); }; } };
+        hold: function (msg) { var h = { msg: msg || 'TAKE YOUR TIME WITH THIS ONE', done: false }; holds.push(h); refresh(); return function () { if (h.done) return; h.done = true; refresh(); }; } };
       ch.appendChild(CH[chapters[n].type](chapters[n], ctx));
+      /* a page taller than the screen holds Next until she has scrolled to the bottom */
+      if (!free) setTimeout(function () {
+        if (i !== n || ch.scrollHeight <= ch.clientHeight + 60) return;
+        var rel = ctx.hold('SCROLL DOWN, THERE’S MORE');
+        function onScroll() { if (ch.scrollTop + ch.clientHeight >= ch.scrollHeight - 24) { ch.removeEventListener('scroll', onScroll); rel(); } }
+        ch.addEventListener('scroll', onScroll, { passive: true });
+      }, 900);
       if (!free) { var ms = dwell(chapters[n]); timeOk = false; nextB.style.setProperty('--d', ms + 'ms'); nextB.classList.remove('filling'); void nextB.offsetWidth; timer = setTimeout(function () { timeOk = true; refresh(); }, ms); }
       else timeOk = true;
       refresh();
