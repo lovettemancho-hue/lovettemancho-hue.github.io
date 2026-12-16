@@ -17,6 +17,13 @@
   '.bx-b{min-height:44px;padding:10px 20px;border-radius:999px;border:1px solid rgba(242,237,228,.22);background:rgba(5,5,5,.6);color:#F2EDE4;font:500 15px "DM Sans",sans-serif;cursor:pointer}' +
   '.bx-b.gold{background:#D4A848;border-color:#D4A848;color:#0b0904}' +
   '.bx-b[disabled]{opacity:.3;cursor:default}' +
+  '.bx-b.gold.wait{position:relative;isolation:isolate;overflow:hidden;background:rgba(212,168,72,.12);border-color:rgba(212,168,72,.5);color:#F2EDE4;cursor:default}' +
+  '.bx-b.gold.wait.filling::before{content:"";position:absolute;inset:0;z-index:-1;background:rgba(212,168,72,.42);transform-origin:left center;transform:scaleX(0);animation:bxFill var(--d,3s) linear forwards}' +
+  '@keyframes bxFill{to{transform:scaleX(1)}}' +
+  '.bx-b.nudge{animation:bxNudge .45s ease}' +
+  '@keyframes bxNudge{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}' +
+  '.bx-gate{flex:1;text-align:center;font:12px/1.35 "JetBrains Mono",monospace;letter-spacing:.08em;color:#E8BE55;opacity:0;transition:opacity .3s;padding:0 10px}' +
+  '.bx-gate.on{opacity:1}' +
   '.bx-mid{margin:auto;width:100%;max-width:640px;padding:28px 22px;text-align:center}' +
   '.bx-serif{font-family:"Cormorant Garamond",Georgia,serif;font-weight:500}' +
   '.bx-script{font-family:"Pinyon Script",cursive;color:#E8BE55;font-weight:400}' +
@@ -43,6 +50,8 @@
   '.rv{position:absolute;inset:0;overflow:hidden;background:#050505}' +
   '.rv video,.rv img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;animation:rvZoom 18s ease-out forwards;opacity:0;transition:opacity 2.2s ease}' +
   '.rv .show{opacity:1}' +
+  '.rv video{transition-duration:1.4s}' +
+  '.rv .show.out{opacity:0;transition:opacity .9s ease}' +
   '@keyframes rvZoom{from{transform:scale(1.02)}to{transform:scale(1.1)}}' +
   '.rv::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(5,5,5,.92) 0%,rgba(5,5,5,.15) 45%,rgba(5,5,5,.35) 100%)}' +
   '.rv-t{position:absolute;left:0;right:0;bottom:6%;z-index:2;padding:0 26px;text-align:center}' +
@@ -159,6 +168,7 @@
         '<button class="sl-seal" aria-label="Break the seal">' + sealSvg() + '</button><p class="bx-mono sl-hint">' + esc(c.hint || 'TAP THE SEAL') + '</p>';
       var b = w.querySelector('.sl-seal');
       b.onclick = function () {
+        if (b.classList.contains('broken')) return;
         var r = b.getBoundingClientRect(); b.classList.add('broken'); burst(ctx.root, r.left + r.width / 2, r.top + r.height / 2, 34);
         setTimeout(ctx.next, 950);
       };
@@ -169,20 +179,36 @@
       var w = el('div', 'rv');
       var t = el('div', 'rv-t', '<div class="bx-serif big">' + esc(c.big || '') + '</div><p class="bx-p small">' + esc(c.small || '') + '</p>');
       w.appendChild(t);
-      function addPoster() {
-        if (!c.poster) return;
-        ctx.asset(c.poster).then(function (u) { var i = el('img'); i.alt = ''; i.src = u; w.insertBefore(i, w.firstChild); requestAnimationFrame(function () { i.classList.add('show'); }); });
-      }
-      /* the photo always shows first; the video fades in over it only once it is really playing */
-      addPoster();
-      if (c.video) {
-        ctx.asset(c.video).then(function (u) {
-          var v = el('video'); v.muted = true; v.loop = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.setAttribute('muted', ''); v.autoplay = true;
-          v.addEventListener('playing', function () { v.classList.add('show'); }, { once: true });
-          v.src = u; w.insertBefore(v, t);
-          var p = v.play(); if (p && p.catch) p.catch(function () { });
+      /* Photo and video never show together. If the video is ready quickly, only the video shows.
+         If it's slow (or the phone won't autoplay), the photo shows; when the video does start,
+         the photo fades out to black first and the video fades in after it. */
+      var img = null, vid = null, posterAsked = false, swapped = false;
+      function showPoster() {
+        if (posterAsked || swapped || !c.poster) return; posterAsked = true;
+        ctx.asset(c.poster).then(function (u) {
+          if (swapped) return;
+          img = el('img'); img.alt = ''; img.src = u; w.insertBefore(img, w.firstChild);
+          requestAnimationFrame(function () { img.classList.add('show'); img.at = Date.now(); });
         }).catch(function () { });
       }
+      function showVideo() {
+        if (swapped) return; swapped = true;
+        if (img && img.at) {
+          var wait = Math.max(0, 1600 - (Date.now() - img.at));
+          setTimeout(function () {
+            img.classList.add('out');
+            setTimeout(function () { try { vid.currentTime = 0; } catch (e) { } vid.classList.add('show'); setTimeout(function () { if (img) img.remove(); }, 200); }, 950);
+          }, wait);
+        } else { if (img) img.remove(); vid.classList.add('show'); }
+      }
+      if (!c.video) { showPoster(); return w; }
+      var fallback = setTimeout(showPoster, 1500);
+      ctx.asset(c.video).then(function (u) {
+        vid = el('video'); vid.muted = true; vid.loop = true; vid.playsInline = true; vid.setAttribute('playsinline', ''); vid.setAttribute('muted', ''); vid.autoplay = true;
+        vid.addEventListener('playing', function () { clearTimeout(fallback); showVideo(); }, { once: true });
+        vid.src = u; w.insertBefore(vid, t);
+        var p = vid.play(); if (p && p.catch) p.catch(function () { clearTimeout(fallback); showPoster(); });
+      }).catch(function () { clearTimeout(fallback); showPoster(); });
       return w;
     },
     thennow: function (c, ctx) {
@@ -208,16 +234,18 @@
       setTimeout(function () {
         var ps = paper.querySelectorAll('p:not(.to)');
         if (!('IntersectionObserver' in window)) { [].forEach.call(ps, function (p) { p.classList.add('seen'); }); return; }
-        var io = new IntersectionObserver(function (en) { en.forEach(function (x) { if (x.isIntersecting) { x.target.classList.add('seen'); io.unobserve(x.target); } }); }, { root: ctx.scroller, threshold: 0.2 });
+        var io = new IntersectionObserver(function (en) { en.forEach(function (x) { if (x.isIntersecting) { x.target.classList.add('seen'); io.unobserve(x.target); if (x.target === last) setTimeout(release, 1500); } }); }, { root: ctx.scroller, threshold: 0.2 });
         [].forEach.call(ps, function (p) { io.observe(p); });
       }, 300);
+      var release = ctx.hold('READ TO THE END OF THE LETTER FIRST'), last = null;
+      setTimeout(function () { var all = paper.querySelectorAll('p'); last = all[all.length - 1]; if (!last || !('IntersectionObserver' in window)) release(); }, 250);
       return w;
     },
     cards: function (c, ctx) {
       var w = el('div', 'bx-mid');
       var list = c.cards || [];
       w.innerHTML = '<h2 class="bx-h">' + esc(c.title || '') + '</h2><div class="deck"></div><p class="bx-mono" aria-live="polite">TAP THE CARD</p>';
-      var deck = w.querySelector('.deck'), hint = w.querySelector('.bx-mono'), i = 0;
+      var deck = w.querySelector('.deck'), hint = w.querySelector('.bx-mono'), i = 0, release = ctx.hold('TAP THROUGH ALL THE CARDS FIRST');
       list.slice().reverse().forEach(function (t, k) {
         var idx = list.length - 1 - k, d = el('div', 'card', '<span class="n">' + (idx + 1) + ' / ' + list.length + '</span><p>' + esc(t) + '</p>');
         var off = Math.min(idx, 3); d.style.transform = 'translateY(' + (off * 8) + 'px) scale(' + (1 - off * 0.03) + ')'; d.dataset.i = idx;
@@ -230,7 +258,7 @@
         if (!top) return;
         top.classList.add('gone'); i++;
         [].forEach.call(cards, function (x) { var k = +x.dataset.i - i; if (k >= 0) { var off = Math.min(k, 3); x.style.transform = 'translateY(' + (off * 8) + 'px) scale(' + (1 - off * 0.03) + ')'; x.tabIndex = k === 0 ? 0 : -1; } });
-        if (i >= list.length) { hint.textContent = 'THAT’S ALL OF THEM, FOR NOW'; var again = el('button', 'bx-b', 'Read them again'); again.style.marginTop = '12px'; again.onclick = function () { i = 0; [].forEach.call(cards, function (x) { x.classList.remove('gone'); var k = +x.dataset.i, off = Math.min(k, 3); x.style.transform = 'translateY(' + (off * 8) + 'px) scale(' + (1 - off * 0.03) + ')'; }); hint.textContent = 'TAP THE CARD'; again.remove(); }; w.appendChild(again); }
+        if (i >= list.length) { release(); hint.textContent = 'THAT’S ALL OF THEM, FOR NOW'; var again = el('button', 'bx-b', 'Read them again'); again.style.marginTop = '12px'; again.onclick = function () { i = 0; [].forEach.call(cards, function (x) { x.classList.remove('gone'); var k = +x.dataset.i, off = Math.min(k, 3); x.style.transform = 'translateY(' + (off * 8) + 'px) scale(' + (1 - off * 0.03) + ')'; }); hint.textContent = 'TAP THE CARD'; again.remove(); }; w.appendChild(again); }
         else hint.textContent = (list.length - i) + ' MORE';
       }
       deck.onclick = advance;
@@ -277,7 +305,7 @@
         '<div class="meter" hidden><i></i></div><div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button class="bx-b gold" data-mic>Blow into the mic</button><button class="bx-b" data-tap>Tap the flame instead</button></div><div class="after"></div>';
       var cd = w.querySelector('.cd'), meter = w.querySelector('.meter'), fill = meter.querySelector('i'), done = false, stream = null, raf = 0;
       function out() {
-        if (done) return; done = true; cd.classList.add('out');
+        if (done) return; done = true; cd.classList.add('out'); setTimeout(releaseCandle, 1200);
         if (stream) stream.getTracks().forEach(function (t) { t.stop(); }); cancelAnimationFrame(raf); meter.hidden = true;
         w.querySelector('[data-mic]').remove(); w.querySelector('[data-tap]').remove();
         setTimeout(function () { confetti(90); }, 400);
@@ -293,6 +321,7 @@
           };
         }
       }
+      var releaseCandle = ctx.hold('BLOW OUT THE CANDLE FIRST');
       cd.onclick = out; cd.onkeydown = function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); out(); } };
       w.querySelector('[data-tap]').onclick = out;
       w.querySelector('[data-mic]').onclick = function () {
@@ -404,23 +433,63 @@
     if (!document.getElementById('bx-css')) { var st = document.createElement('style'); st.id = 'bx-css'; st.textContent = CSS; document.head.appendChild(st); }
     var chapters = (man.chapters || []).filter(function (c) { return CH[c.type]; });
     var box = el('div', 'bx'); box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', 'Your birthday letter');
-    box.innerHTML = '<div class="bx-top"><div class="bx-prog">' + chapters.map(function () { return '<i></i>'; }).join('') + '</div><button class="bx-x" aria-label="Close">✕</button></div><div class="bx-stage"></div><div class="bx-nav"><button class="bx-b" data-back>Back</button><button class="bx-b gold" data-next>Next</button></div>';
+    box.innerHTML = '<div class="bx-top"><div class="bx-prog">' + chapters.map(function () { return '<i></i>'; }).join('') + '</div><button class="bx-x" aria-label="Close">✕</button></div><div class="bx-stage"></div><div class="bx-nav"><button class="bx-b" data-back>Back</button><span class="bx-gate" aria-live="polite"></span><button class="bx-b gold" data-next>Next</button></div>';
     root.appendChild(box);
     document.documentElement.style.overflow = 'hidden';
     var stage = box.querySelector('.bx-stage'), prog = box.querySelectorAll('.bx-prog i'), back = box.querySelector('[data-back]'), nextB = box.querySelector('[data-next]');
-    var i = -1, cur = null, ctx = null;
+    var i = -1, cur = null, ctx = null, gateEl = box.querySelector('.bx-gate');
+    /* Guards so nothing gets skipped by accident:
+       - taps right after a page change are ignored (no double-skips)
+       - on a first visit, Next fills up over a short reading time before it works
+       - some pages hold Next until she's done them (letter, cards, candle)
+       Pages she's already seen, and replays after the end, are never held. */
+    var busy = false, visited = {}, holds = 0, timeOk = true, free = false, why = '', timer = null, gateT = null;
+    var IDS = { type: 1, poster: 1, video: 1, then: 1, now: 1, photo: 1, image: 1, id: 1 };
+    function words(c) {
+      var n = 0;
+      Object.keys(c).forEach(function (k) { if (IDS[k]) return; var v = c[k]; if (typeof v === 'string') n += v.split(/\s+/).length; else if (Array.isArray(v)) v.forEach(function (x) { if (typeof x === 'string') n += x.split(/\s+/).length; else if (x && x.caption) n += String(x.caption).split(/\s+/).length; }); });
+      return n;
+    }
+    function dwell(c) {
+      var ms = Math.min(8000, Math.max(2500, 2500 + words(c) * 100));
+      if (c.type === 'reveal') ms = Math.max(ms, 4500);
+      if (c.type === 'cards' || c.type === 'candle') ms = 1500;
+      return ms;
+    }
+    function locked() { return !free && (!timeOk || holds > 0); }
+    function refresh() {
+      var l = locked();
+      nextB.classList.toggle('wait', l); nextB.classList.toggle('filling', l && !timeOk);
+      nextB.setAttribute('aria-disabled', l ? 'true' : 'false');
+      if (!l) { gateEl.classList.remove('on'); }
+    }
+    function nudge() {
+      gateEl.textContent = holds > 0 && why ? why : 'TAKE YOUR TIME WITH THIS ONE';
+      gateEl.classList.add('on'); nextB.classList.remove('nudge'); void nextB.offsetWidth; nextB.classList.add('nudge');
+      clearTimeout(gateT); gateT = setTimeout(function () { gateEl.classList.remove('on'); }, 2600);
+    }
+    function tryNext() { if (busy) return; if (locked()) { nudge(); return; } go(i + 1); }
     function close() {
       if (ctx && ctx.cleanup) ctx.cleanup();
+      clearTimeout(timer); clearTimeout(gateT);
       box.remove(); document.documentElement.style.overflow = ''; document.removeEventListener('keydown', key);
       if (opts.onClose) opts.onClose();
     }
     function go(n) {
-      if (n < 0 || n >= chapters.length) return;
+      if (busy || n < 0 || n >= chapters.length) return;
+      busy = true; setTimeout(function () { busy = false; }, 800);
       if (ctx && ctx.cleanup) ctx.cleanup();
       var old = cur; i = n;
       var ch = el('div', 'bx-ch');
-      ctx = { root: box, man: man, asset: asset, opts: opts, next: function () { go(i + 1); }, close: close, scroller: ch, hideNext: false };
+      holds = 0; why = ''; clearTimeout(timer); clearTimeout(gateT); gateEl.classList.remove('on');
+      free = !!opts.free || !!visited[n]; visited[n] = true;
+      ctx = { root: box, man: man, asset: asset, opts: opts, next: function () { if (n === i) go(i + 1); }, close: close, scroller: ch, hideNext: false,
+        hold: function (msg) { var done = false; holds++; if (msg && !why) why = msg; refresh(); return function () { if (done) return; done = true; holds--; refresh(); }; } };
       ch.appendChild(CH[chapters[n].type](chapters[n], ctx));
+      if (!free) { var ms = dwell(chapters[n]); timeOk = false; nextB.style.setProperty('--d', ms + 'ms'); nextB.classList.remove('filling'); void nextB.offsetWidth; timer = setTimeout(function () { timeOk = true; refresh(); }, ms); }
+      else timeOk = true;
+      refresh();
+      if (n === chapters.length - 1 && opts.onFinish) opts.onFinish();
       stage.appendChild(ch);
       requestAnimationFrame(function () { requestAnimationFrame(function () { ch.classList.add('in'); }); });
       if (old) { old.classList.remove('in'); setTimeout(function () { old.remove(); }, 700); }
@@ -432,10 +501,10 @@
       /* warm up the next chapter's files */
       var nx = chapters[n + 1]; if (nx) [nx.video, nx.poster, nx.then, nx.now, nx.photo, nx.image].concat((nx.items || []).map(function (x) { return x.id; })).filter(Boolean).forEach(function (id) { asset(id).catch(function () { }); });
     }
-    function key(e) { if (e.key === 'Escape') close(); else if (e.key === 'ArrowRight' && !ctx.hideNext) go(i + 1); else if (e.key === 'ArrowLeft') go(i - 1); }
+    function key(e) { if (e.key === 'Escape') close(); else if (e.key === 'ArrowRight' && !ctx.hideNext) tryNext(); else if (e.key === 'ArrowLeft') go(i - 1); }
     box.querySelector('.bx-x').onclick = close;
     back.onclick = function () { go(i - 1); };
-    nextB.onclick = function () { go(i + 1); };
+    nextB.onclick = tryNext;
     document.addEventListener('keydown', key);
     go(0);
     return { close: close };

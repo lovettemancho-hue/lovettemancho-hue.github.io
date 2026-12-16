@@ -483,6 +483,7 @@ function preview(){
   Promise.all(ids.map(function(id){return idbGet('media',id).then(function(m){files.push({id:id,file:'',type:m?m.type:''});});})).then(function(){
     var man=manifest(L,files);
     window.Birthday.play($('exp'),man,function(id){return mediaUrl(id).then(function(u){if(!u)throw new Error('missing');return u;});},{
+      free:true,
       lastWish:'Her wish from last year shows here, if she sealed one.',
       onWish:function(){return Promise.resolve('PREVIEW: NOTHING WAS SAVED.');}
     });

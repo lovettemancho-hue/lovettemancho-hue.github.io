@@ -237,7 +237,7 @@ ol.steps b{color:var(--ink);font-weight:600}
 var $=function(id){return document.getElementById(id);};
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 /* helper mode: someone else (FEmm) opens the studio on their own device. Nothing personal is kept there. */
-var HELPER=false,PASSKEPT=null,VOLATILE=/^lm-(draft|gh|owner|seen-|note-|wish-|g-)/;
+var HELPER=false,PASSKEPT=null,VOLATILE=/^lm-(draft|gh|owner|seen-|note-|wish-|g-|done-)/;
 function box(k){try{return HELPER&&VOLATILE.test(k)?sessionStorage:localStorage;}catch(e){return null;}}
 function read(k){try{return box(k).getItem(k);}catch(e){return null;}}
 function store(k,v){try{var b=box(k);if(v==null)b.removeItem(k);else b.setItem(k,v);}catch(e){}}
@@ -363,6 +363,9 @@ function openLetter(year){
     if(!window.Birthday){toast('The birthday page is missing (birthday.js).');return;}
     lastWish(year).then(function(lw){
       window.Birthday.play($('exp'),man,asset,{
+        /* first time through, nothing can be skipped by accident; replays after the end are free */
+        free:read('lm-done-'+year)==='1',
+        onFinish:function(){store('lm-done-'+year,'1');},
         lastWish:lw,
         onWish:function(text){
           if(HELPER)return Promise.resolve('HELPER MODE: NOTHING WAS SAVED.');
