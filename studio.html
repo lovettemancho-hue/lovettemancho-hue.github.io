@@ -310,6 +310,23 @@ function enter(){
   drawTabs();draw();
   var played=null;try{played=sessionStorage.getItem('lm-played-'+(due&&due.year));}catch(e){}
   if(due&&played!=='1'&&!HELPER){try{sessionStorage.setItem('lm-played-'+due.year,'1');}catch(e){}openLetter(due.year);}
+  startTick();
+}
+/* keep the clock moving while the studio is open: a letter opens by itself the moment midnight arrives */
+var TICK=null;
+function startTick(){
+  if(TICK)return;
+  var n0=NOW.ms,t0=Date.now(),openBefore=LETTERS.filter(function(L){return letterState(L).open;}).length;
+  TICK=setInterval(function(){
+    NOW={ms:n0+(Date.now()-t0),source:NOW.source};
+    var busy=!!document.querySelector('.bx')||!!$('ov'),openNow=LETTERS.filter(function(L){return letterState(L).open;}).length;
+    if(openNow!==openBefore){openBefore=openNow;drawTabs();if(TAB==='letters'&&!busy)draw();}
+    var due=dueLetter();if(!due||HELPER||busy)return;
+    var pl=null;try{pl=sessionStorage.getItem('lm-played-'+due.year);}catch(e){}
+    if(pl==='1')return;
+    try{sessionStorage.setItem('lm-played-'+due.year,'1');}catch(e){}
+    TAB='letters';drawTabs();draw();openLetter(due.year);
+  },15000);
 }
 
 /* ---------- letters ---------- */
