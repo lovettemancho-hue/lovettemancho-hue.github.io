@@ -103,8 +103,11 @@ ul.sent .p.sealed{color:var(--faint);font-family:var(--sans);font-size:13.5px}
       </div>
       <div class="two">
         <label class="f"><span>When should she see it?</span>
-          <select id="when"><option value="now">Right away</option><option value="date">On a date I choose</option></select></label>
-        <label class="f" id="dateWrap" hidden><span>Date (her time)</span><input id="date" type="date"></label>
+          <select id="when"><option value="now">Right away</option><option value="after" id="optAfter" hidden>After she finishes her birthday letter</option><option value="date">On a date and time I choose</option></select></label>
+        <div id="dateWrap" hidden><div class="two">
+          <label class="f"><span>Date (her time)</span><input id="date" type="date"></label>
+          <label class="f"><span>Time (her time)</span><input id="time" type="time" value="09:00"></label>
+        </div></div>
       </div>
       <div class="msg" id="sendMsg" role="status" aria-live="polite"></div>
       <div class="row"><button class="btn gold" id="send">Seal and send</button></div>
@@ -131,7 +134,7 @@ function read(k){try{return localStorage.getItem(k);}catch(e){return null;}}
 function store(k,v){try{if(v==null)localStorage.removeItem(k);else localStorage.setItem(k,v);}catch(e){}}
 function toast(msg){var t=document.createElement('div');t.className='toast';t.setAttribute('role','status');t.textContent=msg;document.body.appendChild(t);setTimeout(function(){t.remove();},2600);}
 var enc=new TextEncoder(),dec=new TextDecoder();
-var KEYS=null,INDEX=[],TZ='Africa/Douala';
+var KEYS=null,INDEX=[],TZ='Africa/Douala',BDAY='12-18',LETTERYEAR=null;
 var TOKEN_URL='https://github.com/settings/personal-access-tokens/new?name=Studio+publishing&description=Lets+the+studio+and+letterbox+publish+to+this+site&expires_in=none&contents=write';
 
 $('logo').innerHTML=LM.logoSvg('seal','onyx');
@@ -185,9 +188,14 @@ function saveIndex(list,message){return putFile('vault/notes/index.json',JSON.st
 /* ---------- boot ---------- */
 Promise.all([
   fetch('vault/keys.json?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}),
-  fetch('data.json?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;})
+  fetch('data.json?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;}),
+  fetch('vault/index.json?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():{letters:[]};}).catch(function(){return {letters:[]};})
 ]).then(function(r){
-  KEYS=r[0];if(r[1]&&r[1].meta&&r[1].meta.timezone)TZ=r[1].meta.timezone;
+  KEYS=r[0];if(r[1]&&r[1].meta){if(r[1].meta.timezone)TZ=r[1].meta.timezone;if(r[1].meta.birthday)BDAY=r[1].meta.birthday;}
+  /* the birthday letter she hasn't finished yet: this year's (until her birthday is over) or a later one */
+  var p0=LM.partsInTz(Date.now(),TZ),today0=p0.y+'-'+pad(p0.m)+'-'+pad(p0.d);
+  (r[2].letters||[]).map(function(l){return +l.year;}).sort().forEach(function(y){if(LETTERYEAR==null&&(y+'-'+BDAY)>=today0)LETTERYEAR=y;});
+  if(LETTERYEAR){$('optAfter').hidden=false;$('optAfter').textContent='After she finishes her '+LETTERYEAR+' birthday letter';}
   if(!KEYS||!KEYS.pub)throw new Error('Her lock file (vault/keys.json) is missing.');
   show();
 }).catch(function(e){document.querySelector('.wrap').insertAdjacentHTML('beforeend','<p class="msg bad">'+esc(e.message||'Could not load her site files. Refresh to try again.')+'</p>');});
@@ -217,28 +225,42 @@ $('connect').onclick=function(){
 };
 
 /* ---------- write ---------- */
-$('when').onchange=function(){$('dateWrap').hidden=this.value!=='date';if(this.value==='date')$('date').focus();};
+$('when').onchange=function(){$('dateWrap').hidden=this.value!=='date';if(this.value==='date'){if(!$('date').value)$('date').value=$('date').min;$('date').focus();}};
+/* turn a date and time on her clock into an exact moment */
+function tzOffset(ms,tz){var p=LM.partsInTz(ms,tz);return Date.UTC(p.y,p.m-1,p.d,p.h,p.min,p.s)-ms;}
+function herMoment(dateStr,timeStr){
+  var a=dateStr.split('-').map(Number),b=(timeStr||'09:00').split(':').map(Number),wall=Date.UTC(a[0],a[1]-1,a[2],b[0]||0,b[1]||0);
+  var ms=wall-tzOffset(wall,TZ);ms=wall-tzOffset(ms,TZ);return ms;
+}
+function fmtWhen(iso){var d=new Date(iso),p=LM.partsInTz(d.getTime(),TZ);return fmtDay(p.y+'-'+pad(p.m)+'-'+pad(p.d))+', '+pad(p.h)+':'+pad(p.min);}
 $('text').oninput=function(){store('lb-draft',this.value||null);};
 $('from').oninput=function(){store('lb-from',this.value.trim()||null);};
 $('send').onclick=function(){
-  var text=$('text').value.replace(/\s+$/,''),from=$('from').value.trim()||'FEmm',m=$('sendMsg'),b=this,opens=null;
+  var text=$('text').value.replace(/\s+$/,''),from=$('from').value.trim()||'FEmm',m=$('sendMsg'),b=this,opensAt=null,after=null;
   if(!text.trim()){m.className='msg bad';m.textContent='Write something first.';$('text').focus();return;}
-  if($('when').value==='date'){opens=$('date').value;if(!/^\d{4}-\d{2}-\d{2}$/.test(opens)){m.className='msg bad';m.textContent='Pick a date.';return;}if(opens<=$('date').min)opens=null;}
+  if($('when').value==='after'&&LETTERYEAR)after='letter-'+LETTERYEAR;
+  if($('when').value==='date'){
+    var dv=$('date').value,tv=$('time').value||'09:00';
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(dv)){m.className='msg bad';m.textContent='Pick a date.';return;}
+    var ms=herMoment(dv,tv);
+    if(ms<=Date.now()+60000){m.className='msg bad';m.textContent='That time has already passed on her clock. Pick a later one, or choose “Right away”.';return;}
+    opensAt=new Date(ms).toISOString();
+  }
   var at=new Date().toISOString(),id='n'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
   b.disabled=true;m.className='msg';m.textContent='Sealing…';
   Vault.seal(KEYS.pub,JSON.stringify({v:1,text:text,from:from,at:at})).then(function(box){
     m.textContent='Sending…';
     return putFile('vault/notes/'+id+'.json',JSON.stringify(box)+'\n','Add note');
   }).then(function(){return loadIndex();}).then(function(list){
-    var entry={id:id,at:at};if(opens)entry.opens=opens;
+    var entry={id:id,at:at};if(opensAt)entry.opensAt=opensAt;if(after)entry.after=after;
     return saveIndex(list.concat([entry]),'Add note to the list').then(function(){INDEX=list.concat([entry]);});
   }).then(function(){
     store('lb-sent-'+id,text);store('lb-draft',null);
     $('text').value='';$('when').value='now';$('dateWrap').hidden=true;m.textContent='';b.disabled=false;
-    $('doneText').textContent=opens?'She’ll find it in her Library on '+fmtDay(opens)+'.':'It’ll be in her Library in about a minute.';
+    $('doneText').textContent=after?'It opens for her the moment she finishes her '+LETTERYEAR+' birthday letter.':opensAt?'She’ll find it in her Library on '+fmtWhen(opensAt)+', her time.':'It’ll be in her Library in about a minute.';
     var link=siteRoot()+'studio.html#library';
     $('waLink').href='https://wa.me/?text='+encodeURIComponent('I left you a note. It’s in your Library: '+link);
-    $('waLink').hidden=!!opens;
+    $('waLink').hidden=!!(opensAt||after);
     $('compose').hidden=true;$('doneBox').hidden=false;drawSent();
   }).catch(function(e){b.disabled=false;m.className='msg bad';m.textContent=(e&&e.message)||'It didn’t send. Your words are still here; try again.';});
 };
@@ -251,8 +273,8 @@ function drawSent(){
     var p=LM.partsInTz(Date.now(),TZ),today=p.y+'-'+pad(p.m)+'-'+pad(p.d);
     if(!list.length){ul.innerHTML='<li><span class="meta"><span class="p sealed">Nothing yet. Your first note will show up here.</span></span></li>';return;}
     ul.innerHTML=list.slice().reverse().map(function(n){
-      var mine=read('lb-sent-'+n.id),later=n.opens&&n.opens>today;
-      return '<li><span class="meta"><span class="d">'+esc(fmtDay(n.at))+(later?' · <span class="later">she sees it '+esc(fmtDay(n.opens))+'</span>':'')+'</span>'+
+      var mine=read('lb-sent-'+n.id),later=n.after?'after her '+String(n.after).replace(/\D/g,'')+' birthday letter':(n.opensAt&&Date.parse(n.opensAt)>Date.now())?fmtWhen(n.opensAt):(n.opens&&n.opens>today)?fmtDay(n.opens):'';
+      return '<li><span class="meta"><span class="d">'+esc(fmtDay(n.at))+(later?' · <span class="later">she sees it '+esc(later)+'</span>':'')+'</span>'+
         (mine?'<span class="p">'+esc(mine)+'</span>':'<span class="p sealed">Sealed. Only she can read it.</span>')+'</span>'+
         '<button class="btn small danger" data-del="'+esc(n.id)+'">Remove</button></li>';
     }).join('');

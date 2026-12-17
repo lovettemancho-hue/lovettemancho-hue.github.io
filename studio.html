@@ -374,7 +374,12 @@ function openLetter(year){
             return sealWish(year,text);
           });
         },
-        onClose:function(){if(TAB==='letters'||TAB==='publish')draw();}
+        onClose:function(){
+          if(TAB==='letters'||TAB==='publish')draw();drawTabs();
+          /* a note FEmm left for the end of this letter opens straight away */
+          var next=unreadNotes().filter(function(n){return n.after==='letter-'+year;})[0];
+          if(next)setTimeout(function(){showNote(next.id);},600);
+        }
       });
     });
   }).catch(function(){toast('This letter could not be opened.');});
@@ -397,7 +402,17 @@ function icsHref(){
 /* ---------- notes from FEmm ---------- */
 function pad2(n){return (n<10?'0':'')+n;}
 function todayHere(){var p=LM.partsInTz(NOW.ms,hereTz());return p.y+'-'+pad2(p.m)+'-'+pad2(p.d);}
-function liveNotes(){var t=todayHere();return NOTES.filter(function(n){return !n.opens||n.opens<=t;}).sort(function(a,b){return (b.opens||b.at||'')<(a.opens||a.at||'')?-1:1;});}
+/* when a note shows: right away, at a set date and time (opensAt), on a date (opens, older notes),
+   or right after she finishes a birthday letter (after: 'letter-2026'; on other devices from the next day) */
+function noteDay(n){if(n.after){var y=String(n.after).replace(/\D/g,'');return y+'-'+((D&&D.meta.birthday)||'12-18');}return n.opensAt||n.opens||n.at||'';}
+function noteLive(n){
+  var t=todayHere();
+  if(n.after){var y=String(n.after).replace(/\D/g,''),bd=y+'-'+((D&&D.meta.birthday)||'12-18');if(t<bd)return false;if(read('lm-done-'+y)!=='1'&&t<=bd)return false;}
+  if(n.opensAt)return NOW.ms>=Date.parse(n.opensAt);
+  if(n.opens)return n.opens<=t;
+  return true;
+}
+function liveNotes(){return NOTES.filter(noteLive).sort(function(a,b){return noteDay(b)<noteDay(a)?-1:1;});}
 function unreadNotes(){return liveNotes().filter(function(n){return read('lm-note-'+n.id)!=='1';});}
 var NOTEC={};
 function loadNote(id){
@@ -420,7 +435,7 @@ function showNote(id){
   var n=NOTES.filter(function(x){return x.id===id;})[0];if(!n)return;
   loadNote(id).then(function(m){
     store('lm-note-'+id,'1');drawTabs();if(TAB==='letters')draw();
-    overlay('<p class="eb">A note from '+esc(m.from||'FEmm')+' · '+esc(fmtDay(n.opens||m.at||n.at))+'</p><div class="rule"></div><div class="tx">'+esc(m.text)+'</div><p class="sg">— '+esc(m.from||'FEmm')+'</p>');
+    overlay('<p class="eb">A note from '+esc(m.from||'FEmm')+' · '+esc(fmtDay(noteDay(n)||m.at))+'</p><div class="rule"></div><div class="tx">'+esc(m.text)+'</div><p class="sg">— '+esc(m.from||'FEmm')+'</p>');
   }).catch(function(){toast('This note could not be opened.');});
 }
 function fillNotes(){
@@ -463,7 +478,7 @@ function libraryPane(){
   h+='<div class="lib-h"><h3>Notes from FEmm</h3>'+(ns.length?'<span>'+ns.length+(ns.length===1?' note':' notes')+'</span>':'')+'</div>';
   h+=ns.length?'<div class="notes">'+ns.map(function(n){
     var isNew=read('lm-note-'+n.id)!=='1';
-    return '<button class="nt'+(isNew?' new':'')+'" data-act="note" data-id="'+esc(n.id)+'">'+(isNew?'<span class="nw">NEW</span>':'')+'<span class="d">'+esc(fmtDay(n.opens||n.at))+'</span><span class="p wait" data-prev="'+esc(n.id)+'">Opening…</span></button>';
+    return '<button class="nt'+(isNew?' new':'')+'" data-act="note" data-id="'+esc(n.id)+'">'+(isNew?'<span class="nw">NEW</span>':'')+'<span class="d">'+esc(fmtDay(noteDay(n)))+'</span><span class="p wait" data-prev="'+esc(n.id)+'">Opening…</span></button>';
   }).join('')+'</div>':'<div class="note gray">Nothing here yet. When FEmm leaves you a note, it lands here.</div>';
   h+='<div class="lib-h"><h3>Birthday letters</h3><span>One for every birthday</span></div>';
   h+='<div class="note gray" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap"><span>Want a nudge at midnight on every birthday, wherever you are?</span><a class="btn small" id="icsBtn" href="'+icsHref()+'" download="birthday-letter-reminder.ics">Add to my calendar</a></div>';

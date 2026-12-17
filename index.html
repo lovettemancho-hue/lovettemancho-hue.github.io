@@ -354,7 +354,12 @@ function ownerEnvelope(){
   var here='Africa/Douala';try{here=Intl.DateTimeFormat().resolvedOptions().timeZone||tz;}catch(e){}
   var q=LM.partsInTz(NOW.ms,here),today=q.y+'-'+(q.m<10?'0':'')+q.m+'-'+(q.d<10?'0':'')+q.d;
   fetch('vault/notes/index.json?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():{notes:[]};}).then(function(ix){
-    var fresh=(ix.notes||[]).filter(function(n){return n&&n.id&&(!n.opens||n.opens<=today)&&read('lm-note-'+n.id)!=='1';});
+    var fresh=(ix.notes||[]).filter(function(n){
+      if(!n||!n.id||read('lm-note-'+n.id)==='1')return false;
+      if(n.after){var y=String(n.after).replace(/\D/g,''),bd=y+'-'+D.meta.birthday;if(today<bd)return false;if(read('lm-done-'+y)!=='1'&&today<=bd)return false;}
+      if(n.opensAt)return NOW.ms>=Date.parse(n.opensAt);
+      return !n.opens||n.opens<=today;
+    });
     if(!fresh.length){countdown();return;}
     t.textContent=fresh.length===1?'A note is waiting for you':fresh.length+' notes are waiting for you';env.href='studio.html#library';env.classList.add('on');
   }).catch(countdown);
