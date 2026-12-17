@@ -221,7 +221,7 @@ ol.steps b{color:var(--ink);font-weight:600}
     <div class="bar-in">
       <div class="who"><span id="barLogo"></span>Studio<span class="htag" id="htag" hidden>Helper mode</span></div>
       <nav class="tabs" role="tablist" id="tabs"></nav>
-      <div class="savebar"><span id="saveState">Saved on this device</span><a class="btn small" href="index.html?data=draft" target="_blank" rel="noopener">Preview ↗</a></div>
+      <div class="savebar"><span id="saveState">Saved on this device</span><a class="btn small" id="previewLink" href="index.html?data=draft" target="_blank" rel="noopener">Preview ↗</a></div>
     </div>
   </header>
   <main id="pane"></main>
@@ -431,6 +431,11 @@ function overlay(html){
 }
 function closeOverlay(){var o=$('ov');if(o){o.remove();document.body.style.overflow='';}}
 document.addEventListener('keydown',function(e){if(e.key==='Escape')closeOverlay();});
+document.addEventListener('click',function(e){
+  if(!e.target.closest('#previewLink')||!D)return;
+  /* one-time hand-over: the preview tab reads it and removes it straight away */
+  try{localStorage.setItem('lm-pv',JSON.stringify({changed:changes().length>0,data:D}));}catch(err){}
+},true);
 function showNote(id){
   var n=NOTES.filter(function(x){return x.id===id;})[0];if(!n)return;
   loadNote(id).then(function(m){
