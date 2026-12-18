@@ -125,6 +125,11 @@ header p{color:var(--dim);font-size:14px;margin-top:4px}
         <label class="f"><span>From</span><input id="from" maxlength="40"></label>
       </div>
     </div>
+    <div class="panel" id="musicPanel">
+      <h2>Music (optional)</h2>
+      <p class="sub">Plays softly through the whole letter, from the moment she taps the seal. She can turn it off with the speaker button. Leave it empty for a silent letter. Each page can also have its own sound, or be silent.</p>
+      <div id="musicSlot"></div>
+    </div>
     <div id="chapters"></div>
     <div class="add">
       <select id="addType" aria-label="Chapter to add"></select>
@@ -287,7 +292,7 @@ function openLetter(y){
     $('home').hidden=true;$('editor').hidden=false;window.scrollTo(0,0);
     $('age').value=L.age||'';$('from').value=L.from||'FEmm';
     $('addType').innerHTML=ORDER.map(function(t){return '<option value="'+t+'">'+esc(TYPES[t].label)+'</option>';}).join('');
-    head();drawChapters();
+    head();drawMusic();drawChapters();
   });
 }
 function closeLetter(){Object.keys(URLS).forEach(function(k){URL.revokeObjectURL(URLS[k]);});URLS={};L=null;}
@@ -344,7 +349,8 @@ function preview1(c){
 function drawChapters(){
   var h=L.chapters.map(function(c,i){
     var T=TYPES[c.type],miss=needsMissing(c).length>0,open=OPEN[c._k];
-    var body=(T.about?'<p class="about">'+esc(T.about)+'</p>':'')+T.f.map(function(f){return field(c,i,f);}).join('');
+    var body=(T.about?'<p class="about">'+esc(T.about)+'</p>':'')+T.f.map(function(f){return field(c,i,f);}).join('')+
+      (c.type==='seal'?'':'<div style="border-top:1px dashed var(--hair2);margin:6px 0 14px;padding-top:14px">'+field(c,i,['sound','Sound for this page (optional)','sound'])+field(c,i,['quiet','No music on this page (silent page)','check'])+'</div>');
     return '<details class="ch" data-k="'+c._k+'"'+(open?' open':'')+'><summary><span class="n">'+(i+1)+'</span><span class="t">'+esc(T.label)+'<i>'+esc(preview1(c))+'</i></span>'+(miss?'<span class="warn" title="Needs a photo"></span>':'')+
       '<button class="btn icon" data-mv="-1" data-ci="'+i+'" aria-label="Move up"'+(i?'':' disabled')+'>↑</button><button class="btn icon" data-mv="1" data-ci="'+i+'" aria-label="Move down"'+(i<L.chapters.length-1?'':' disabled')+'>↓</button><button class="btn icon" data-rm="'+i+'" aria-label="Remove chapter">✕</button></summary><div class="body">'+body+'</div></details>';
   }).join('');
@@ -360,6 +366,11 @@ function field(c,i,f){
     var acc=type==='photo'?'image/*':'video/mp4,video/quicktime,video/webm,video/*';
     return '<div class="media"><span>'+esc(label)+'</span>'+thumb(v,type)+'<label class="btn small pick">'+(v?'Change':'Choose '+(type==='photo'?'a photo':'a video'))+'<input type="file" accept="'+acc+'"'+base+' data-kind="'+type+'"></label>'+(v?'<button class="btn small" data-clear="'+k+'" data-ci="'+i+'">Remove</button>':'')+'</div>';
   }
+  if(type==='sound'){
+    return '<div class="media"><span>'+esc(label)+'</span>'+(v?'<audio controls preload="none" data-audio="'+esc(v)+'" style="width:100%;max-width:320px;height:36px"></audio>':'<span style="width:auto;color:var(--faint);font-size:13px;margin:0">No sound. This page plays the letter’s music, if any.</span>')+
+      '<label class="btn small pick">'+(v?'Change':'Choose a sound')+'<input type="file" accept="audio/*,.m4a,.mp3,.ogg,.opus,.wav,.aac"'+base+' data-kind="audio"></label>'+(v?'<button class="btn small" data-clear="'+k+'" data-ci="'+i+'">Remove</button>':'')+'</div>';
+  }
+  if(type==='check')return '<label class="f" style="display:flex;gap:10px;align-items:center;cursor:pointer"><input type="checkbox"'+base+(v?' checked':'')+' style="width:20px;height:20px;accent-color:var(--acc);flex:none"><span style="margin:0;color:var(--ink)">'+esc(label)+'</span></label>';
   if(type==='gallery'||type==='voices'){
     var items=v||[],vo=type==='voices';
     return '<div style="margin-bottom:6px;font-size:13px;color:var(--dim)">'+esc(label)+'</div><div class="gal">'+items.map(function(it,j){
@@ -372,15 +383,26 @@ function field(c,i,f){
   }
   return '';
 }
+function drawMusic(){
+  var v=L&&L.music;
+  $('musicSlot').innerHTML='<div class="media">'+(v?'<audio controls preload="none" data-audio="'+esc(v)+'" style="width:100%;max-width:320px;height:36px"></audio>':'<span style="width:auto;color:var(--faint);font-size:13px;margin:0">No music. The letter is silent unless a page has its own sound.</span>')+
+    '<label class="btn small pick">'+(v?'Change music':'Choose music')+'<input type="file" id="musicIn" accept="audio/*,.m4a,.mp3,.ogg,.opus,.wav,.aac"></label>'+(v?'<button class="btn small" id="musicRm">Remove</button>':'')+'</div>';
+  var a=$('musicSlot').querySelector('audio');if(a)mediaUrl(v).then(function(u){if(u)a.src=u;});
+  $('musicIn').onchange=function(){var f=this.files&&this.files[0];this.value='';if(!f)return;$('edMsg').className='msg';$('edMsg').textContent='Adding the music…';
+    addMedia(f,'audio').then(function(id){if(!id)return;L.music=id;$('edMsg').textContent='';save();drawMusic();});};
+  if($('musicRm'))$('musicRm').onclick=function(){delete L.music;save();drawMusic();};
+}
 function fillAudio(){
   [].forEach.call(document.querySelectorAll('[data-audio]'),function(a){mediaUrl(a.dataset.audio).then(function(u){if(u)a.src=u;});});
 }
 var _draw=drawChapters;drawChapters=function(){_draw();fillAudio();};
 
 $('chapters').addEventListener('toggle',function(e){var d=e.target;if(d.classList&&d.classList.contains('ch'))OPEN[d.dataset.k]=d.open;},true);
+$('chapters').addEventListener('change',function(e){var t=e.target;if(t.type==='checkbox'){t.dispatchEvent(new Event('input',{bubbles:true}));}});
 $('chapters').addEventListener('input',function(e){
   var t=e.target,i=t.dataset.ci;if(i==null||t.type==='file')return;var c=L.chapters[+i];if(!c)return;
-  if(t.dataset.sub){c.items[+t.dataset.ii][t.dataset.sub]=t.value;}
+  if(t.type==='checkbox'){if(t.checked)c[t.dataset.f]=true;else delete c[t.dataset.f];}
+  else if(t.dataset.sub){c.items[+t.dataset.ii][t.dataset.sub]=t.value;}
   else if(t.dataset.lines){c[t.dataset.f]=t.value.split('\n').map(function(x){return x.trim();}).filter(Boolean);}
   else c[t.dataset.f]=t.value;
   var sum=t.closest('.ch').querySelector('.t i');if(sum)sum.textContent=preview1(c);
@@ -452,8 +474,9 @@ function shrink(file){
 }
 function mediaIds(d){
   var out=[];
+  if(d.music)out.push(d.music);
   d.chapters.forEach(function(c){
-    ['poster','video','then','now','photo','image'].forEach(function(k){if(c[k]&&out.indexOf(c[k])<0)out.push(c[k]);});
+    ['poster','video','then','now','photo','image','sound'].forEach(function(k){if(c[k]&&out.indexOf(c[k])<0)out.push(c[k]);});
     if(Array.isArray(c.items))c.items.forEach(function(it){if(it&&it.id&&out.indexOf(it.id)<0)out.push(it.id);});
   });
   return out;
@@ -462,13 +485,13 @@ function mediaIds(d){
 /* ---------- build the letter ---------- */
 function clean(d){
   return d.chapters.map(function(c){
-    var o={};Object.keys(c).forEach(function(k){if(k==='_k')return;var v=c[k];if(v===''||v==null||(Array.isArray(v)&&!v.length&&k!=='items'))return;o[k]=v;});
+    var o={};Object.keys(c).forEach(function(k){if(k==='_k')return;var v=c[k];if(v===''||v==null||v===false||(Array.isArray(v)&&!v.length&&k!=='items'))return;o[k]=v;});
     if(o.items&&!o.items.length)delete o.items;
     return o;
   });
 }
 function manifest(d,files){
-  return {year:d.year,opens:d.opens,age:d.age||undefined,from:d.from||'FEmm',chapters:clean(d),assets:files};
+  return {year:d.year,opens:d.opens,age:d.age||undefined,from:d.from||'FEmm',music:d.music||undefined,chapters:clean(d),assets:files};
 }
 function problems(d){
   var out=[];

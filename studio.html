@@ -482,6 +482,13 @@ function showWish(year){
     overlay('<p class="eb">What you wished · '+year+'</p><div class="rule"></div><div class="tx" style="text-align:center">'+esc(w.text)+'</div><p class="eb" style="margin-top:26px">Sealed '+esc(fmtDay(w.at||''))+'</p>');
   }).catch(function(){toast('This wish could not be opened.');});
 }
+function savePagesFor(year){
+  if(!window.Birthday||!Birthday.savePages){toast('The picture maker is missing.');return;}
+  toast('Opening your letter…');
+  Promise.all([loadLetter(year),lastWish(year).catch(function(){return null;})]).then(function(r){
+    Birthday.savePages(r[0].man,r[0].asset,{year:year,lastWish:r[1]});
+  }).catch(function(){toast('This letter could not be opened.');});
+}
 function showCard(year){
   if(!window.Birthday||!Birthday.makeCard){toast('The card maker is missing.');return;}
   var o=overlay('<p class="eb">Your card · '+year+'</p><p class="ctr" style="color:var(--dim)" id="cardWait">Making it…</p>');
@@ -510,7 +517,7 @@ function libraryPane(){
   }).join('')+'</div>':'<div class="note gray">No letters here yet.</div>';
   if(opened.length){
     h+='<div class="lib-h"><h3>Kept</h3><span>Your cards and the wishes you sealed</span></div><div class="kept">'+opened.map(function(L){
-      return '<div class="row"><b>'+L.year+'</b><div class="acts"><button class="btn small" data-act="card" data-year="'+L.year+'">Your card</button><span data-wishslot="'+L.year+'"></span></div></div>';
+      return '<div class="row"><b>'+L.year+'</b><div class="acts"><button class="btn small" data-act="card" data-year="'+L.year+'">Your card</button><button class="btn small" data-act="pages" data-year="'+L.year+'">Save pages</button><span data-wishslot="'+L.year+'"></span></div></div>';
     }).join('')+'</div>';
   }
   return h;
@@ -850,6 +857,7 @@ function guidePane(){
     ['See it before it’s live','Tap <b>Preview ↗</b> at the top. It opens your site with your unpublished changes, only on this device.'],
     ['Publish','Publish tab → <b>Publish now</b>. Your live site updates in about a minute. If it ever says the publishing key expired, the same page shows how to connect a new one.'],
     ['Read FEmm’s notes and letters','Library. New ones have a gold mark. On your own phone, your site shows a small envelope when one is waiting.'],
+    ['Save pages as pictures','While a letter is open, tap the download arrow at the top: save the page you’re on, or choose pages. Or go to Library → Kept → <b>Save pages</b>. Each page is saved whole, so the letter comes out as one long picture.'],
     ['Open your studio on another phone or laptop','Go to <span class="mono">'+esc(location.hostname)+'/studio.html</span> and type your passphrase. Everything works there too, publishing included.'],
     ['Get back here quickly','On your site, tap your logo five times quickly.'],
     ['Let someone help you','They open your studio on their own device and tick “I’m helping Lovette” before typing your passphrase. Their device isn’t marked as yours, nothing is kept on it, and they can’t touch your wishes.'],
@@ -953,6 +961,7 @@ $('pane').addEventListener('click',function(e){
   if(a==='g-ics'){store('lm-g-ics','1');setTimeout(draw,300);}
   if(a==='wish'){showWish(+b.dataset.year);return;}
   if(a==='card'){showCard(+b.dataset.year);return;}
+  if(a==='pages'){savePagesFor(+b.dataset.year);return;}
   if(a==='todo'){var o=get(b.dataset.path);delete o.todo;changed(true);return;}
   if(a==='up'||a==='down'||a==='del'){var L=get(b.dataset.list),i=+b.dataset.i;
     if(a==='del'){if(!confirm('Delete this?'))return;var gone=L.splice(i,1)[0];if(b.dataset.list==='projects'&&gone)['work','research'].forEach(function(l){var arr=D.lenses[l].projects||[],x=arr.indexOf(gone.id);if(x>-1)arr.splice(x,1);});}

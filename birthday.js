@@ -130,10 +130,42 @@
   '.np-body::first-letter{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;font-size:46px;float:left;line-height:.9;margin:4px 6px 0 0}' +
   /* keepsake */
   '.ks img{width:min(300px,70vw);border-radius:10px;box-shadow:0 20px 50px rgba(0,0,0,.6);display:block;margin:6px auto 18px}' +
+  /* top-bar tools, the save sheet */
+  '.bx-tool{width:40px;height:40px;border-radius:50%;border:1px solid rgba(242,237,228,.2);color:#F2EDE4;background:none;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;flex:none}' +
+  '.bx-tool svg{width:18px;height:18px}' +
+  '.bx-tool.off{opacity:.55}' +
+  '.bx-sheet{position:fixed;inset:0;z-index:140;background:rgba(5,5,5,.86);display:flex;align-items:flex-end;justify-content:center;font-family:"DM Sans",system-ui,sans-serif;color:#F2EDE4}' +
+  '.bx-sheet .in{width:100%;max-width:520px;max-height:88vh;overflow-y:auto;background:#0F0F10;border:1px solid rgba(242,237,228,.16);border-radius:20px 20px 0 0;padding:20px 20px max(22px,env(safe-area-inset-bottom))}' +
+  '.bx-sheet h3{font-family:"Cormorant Garamond",Georgia,serif;font-weight:500;font-size:28px;margin:0 0 6px}' +
+  '.bx-sheet p{color:#B3ADA4;font-size:14px;margin:0 0 14px;line-height:1.5}' +
+  '.bx-sheet .opts{display:grid;gap:10px;margin-bottom:14px}' +
+  '.bx-sheet label.pg{display:flex;gap:12px;align-items:center;background:#121214;border:1px solid rgba(242,237,228,.12);border-radius:12px;padding:10px 12px;font-size:15px;cursor:pointer}' +
+  '.bx-sheet label.pg input{width:20px;height:20px;accent-color:#D4A848;flex:none}' +
+  '.bx-sheet label.pg span{color:#959087;font-family:"JetBrains Mono",monospace;font-size:11px;margin-left:auto}' +
+  '.bx-sheet .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}' +
+  '.bx-sheet .bar{height:6px;border-radius:3px;background:rgba(242,237,228,.12);overflow:hidden;margin:6px 0 14px}.bx-sheet .bar i{display:block;height:100%;width:0;background:#D4A848;transition:width .3s}' +
+  '.bx-sheet .thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:8px;margin-bottom:16px}' +
+  '.bx-sheet .thumbs img{width:100%;height:110px;object-fit:cover;object-position:top;border-radius:8px;border:1px solid rgba(242,237,228,.14);background:#050505}' +
+  '.bx-sheet .link{background:none;border:0;color:#959087;text-decoration:underline;font:13px "DM Sans",sans-serif;cursor:pointer;padding:6px 0}' +
+  /* pages drawn off-screen for pictures: no motion, everything visible, nothing to tap */
+  '.bx-snap{position:fixed;left:-40000px;top:0;z-index:-1;background:#050505;color:#F2EDE4;font-family:"DM Sans",system-ui,sans-serif;-webkit-font-smoothing:antialiased;padding:36px 0 26px;display:flex;flex-direction:column;align-items:center}' +
+  '.bx-snap *{box-sizing:border-box}' +
+  '.bx-snap *,.bx-snap *::before,.bx-snap *::after{animation-delay:0s!important;animation-duration:1ms!important;animation-iteration-count:1!important;transition:none!important}' +
+  '.bx-snap .paper p{opacity:1;transform:none}' +
+  '.bx-snap .paper{transform:none}' +
+  '.bx-snap .rv{position:relative;inset:auto;width:100%;height:var(--rvh,760px)}' +
+  '.bx-snap .deck{height:auto;width:100%;max-width:400px;display:flex;flex-direction:column-reverse;gap:14px;margin:10px auto 6px}' +
+  '.bx-snap .card{position:relative;inset:auto;min-height:200px;transform:none!important;opacity:1!important;box-shadow:none}' +
+  '.bx-snap .bx-b,.bx-snap .sl-hint,.bx-snap textarea,.bx-snap .meter,.bx-snap .after,.bx-snap [aria-live],.bx-snap .vn-bar{display:none!important}' +
+  '.bx-snap .bx-mid{margin:0 auto}' +
+  '.bx-snap .bx-foot{margin-top:22px;font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.12em;color:#7d776f;text-align:center;text-transform:uppercase}' +
   '@media (prefers-reduced-motion:reduce){.bx *{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important}}';
 
   function el(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  var ICON_SAVE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 17v3h16v-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  var ICON_SND = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 010 7M18.5 6a8.5 8.5 0 010 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
+  var ICON_MUTE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 9l6 6M22 9l-6 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
   var STAR = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1L12.4 7.6L19 10L12.4 12.4L10 19L7.6 12.4L1 10L7.6 7.6Z" fill="currentColor"/></svg>';
   function sealSvg() { return window.LM ? LM.logoSvg('seal', 'onyx') : ''; }
 
@@ -169,6 +201,7 @@
       var b = w.querySelector('.sl-seal');
       b.onclick = function () {
         if (b.classList.contains('broken')) return;
+        if (ctx.startSound) ctx.startSound();
         var r = b.getBoundingClientRect(); b.classList.add('broken'); burst(ctx.root, r.left + r.width / 2, r.top + r.height / 2, 34);
         setTimeout(ctx.next, 950);
       };
@@ -182,6 +215,11 @@
       /* Photo and video never show together. If the video is ready quickly, only the video shows.
          If it's slow (or the phone won't autoplay), the photo shows; when the video does start,
          the photo fades out to black first and the video fades in after it. */
+      if (ctx.snap) {
+        if (c.poster) ctx.asset(c.poster).then(function (u) { var im = el('img'); im.alt = ''; im.className = 'show'; im.src = u; w.insertBefore(im, w.firstChild); });
+        else if (c.video) ctx.asset(c.video).then(function (u) { var v = el('video'); v.className = 'show'; v.muted = true; v.setAttribute('playsinline', ''); v.src = u; w.insertBefore(v, w.firstChild); });
+        return w;
+      }
       var img = null, vid = null, posterAsked = false, swapped = false;
       function showPoster() {
         if (posterAsked || swapped || !c.poster) return; posterAsked = true;
@@ -433,7 +471,7 @@
     if (!document.getElementById('bx-css')) { var st = document.createElement('style'); st.id = 'bx-css'; st.textContent = CSS; document.head.appendChild(st); }
     var chapters = (man.chapters || []).filter(function (c) { return CH[c.type]; });
     var box = el('div', 'bx'); box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', 'Your birthday letter');
-    box.innerHTML = '<div class="bx-top"><div class="bx-prog">' + chapters.map(function () { return '<i></i>'; }).join('') + '</div><button class="bx-x" aria-label="Close">✕</button></div><div class="bx-stage"></div><div class="bx-nav"><button class="bx-b" data-back>Back</button><span class="bx-gate" aria-live="polite"></span><button class="bx-b gold" data-next>Next</button></div>';
+    box.innerHTML = '<div class="bx-top"><div class="bx-prog">' + chapters.map(function () { return '<i></i>'; }).join('') + '</div><button class="bx-tool" data-snd hidden aria-label="Sound off"></button><button class="bx-tool" data-pics aria-label="Save pages as pictures">' + ICON_SAVE + '</button><button class="bx-x" aria-label="Close">✕</button></div><div class="bx-stage"></div><div class="bx-nav"><button class="bx-b" data-back>Back</button><span class="bx-gate" aria-live="polite"></span><button class="bx-b gold" data-next>Next</button></div>';
     root.appendChild(box);
     document.documentElement.style.overflow = 'hidden';
     var stage = box.querySelector('.bx-stage'), prog = box.querySelectorAll('.bx-prog i'), back = box.querySelector('[data-back]'), nextB = box.querySelector('[data-next]');
@@ -444,6 +482,52 @@
        - some pages hold Next until she's done them (letter, cards, candle)
        Pages she's already seen, and replays after the end, are never held. */
     var busy = false, visited = {}, holds = [], timeOk = true, free = false, timer = null, gateT = null;
+    /* ---- optional sound (only when the letter has some): music for the whole letter, a sound per page, silent pages ---- */
+    var hasSound = !!man.music || chapters.some(function (c) { return !!c.sound; });
+    var music = null, fx = null, soundOn = true, started = false, fade = null;
+    try { soundOn = sessionStorage.getItem('bx-sound') !== 'off'; } catch (e) { }
+    var sndB = box.querySelector('[data-snd]');
+    if (hasSound) {
+      sndB.hidden = false;
+      music = new Audio(); music.loop = true; music.preload = 'auto'; music.volume = 0;
+      fx = new Audio(); fx.preload = 'auto';
+      if (man.music) asset(man.music).then(function (u) { music.src = u; }).catch(function () { });
+      fx.onended = function () { duck(); };
+    }
+    function drawSnd() { if (!hasSound) return; sndB.innerHTML = soundOn ? ICON_SND : ICON_MUTE; sndB.classList.toggle('off', !soundOn); sndB.setAttribute('aria-label', soundOn ? 'Turn sound off' : 'Turn sound on'); }
+    function want() {
+      var c = chapters[i] || {}; if (!soundOn || !man.music) return 0;
+      if (c.quiet || c.type === 'voices' || c.type === 'candle') return 0;
+      if (fx && !fx.paused && fx.src) return 0.15;
+      return 0.55;
+    }
+    function duck() {
+      if (!music || !started) return;
+      var to = want(); clearInterval(fade);
+      if (to > 0 && music.paused && music.src) { var p = music.play(); if (p && p.catch) p.catch(function () { }); }
+      fade = setInterval(function () {
+        var v = music.volume, d = to - v;
+        if (Math.abs(d) < 0.04) { music.volume = to; clearInterval(fade); if (to === 0) music.pause(); return; }
+        music.volume = Math.max(0, Math.min(1, v + (d > 0 ? 0.04 : -0.06)));
+      }, 60);
+    }
+    function startSound() {
+      if (!hasSound || started) return; started = true;
+      /* unlock both players inside her tap, so later pages may play */
+      if (music.src && soundOn) { var p = music.play(); if (p && p.catch) p.catch(function () { }); }
+      fx.src = SILENT; var q = fx.play(); if (q && q.catch) q.catch(function () { });
+    }
+    function pageSound(c) {
+      if (!fx) return;
+      fx.pause();
+      if (c.sound && soundOn && started) {
+        asset(c.sound).then(function (u) { if (chapters[i] !== c) return; fx.src = u; fx.currentTime = 0; var p = fx.play(); if (p && p.catch) p.catch(function () { }); duck(); }).catch(function () { });
+      }
+      duck();
+    }
+    box.bxAudio = { music: music, fx: fx };
+    if (hasSound) { drawSnd(); sndB.onclick = function () { soundOn = !soundOn; try { sessionStorage.setItem('bx-sound', soundOn ? 'on' : 'off'); } catch (e) { } drawSnd(); if (!soundOn && fx) fx.pause(); if (soundOn) startSound(); duck(); }; }
+    box.querySelector('[data-pics]').onclick = function () { savePages(man, asset, { current: i, year: man.year, lastWish: opts.lastWish }); };
     var IDS = { type: 1, poster: 1, video: 1, then: 1, now: 1, photo: 1, image: 1, id: 1 };
     function words(c) {
       var n = 0;
@@ -469,10 +553,11 @@
       gateEl.classList.add('on'); nextB.classList.remove('nudge'); void nextB.offsetWidth; nextB.classList.add('nudge');
       clearTimeout(gateT); gateT = setTimeout(function () { gateEl.classList.remove('on'); }, 2600);
     }
-    function tryNext() { if (busy) return; if (locked()) { nudge(); return; } go(i + 1); }
+    function tryNext() { startSound(); if (busy) return; if (locked()) { nudge(); return; } go(i + 1); }
     function close() {
       if (ctx && ctx.cleanup) ctx.cleanup();
-      clearTimeout(timer); clearTimeout(gateT);
+      clearTimeout(timer); clearTimeout(gateT); clearInterval(fade);
+      if (music) { music.pause(); music.src = ''; } if (fx) { fx.pause(); fx.src = ''; }
       box.remove(); document.documentElement.style.overflow = ''; document.removeEventListener('keydown', key);
       if (opts.onClose) opts.onClose();
     }
@@ -484,7 +569,7 @@
       var ch = el('div', 'bx-ch');
       holds = []; clearTimeout(timer); clearTimeout(gateT); gateEl.classList.remove('on');
       free = !!opts.free || !!visited[n]; visited[n] = true;
-      ctx = { root: box, man: man, asset: asset, opts: opts, next: function () { if (n === i) go(i + 1); }, close: close, scroller: ch, hideNext: false,
+      ctx = { root: box, man: man, asset: asset, opts: opts, next: function () { if (n === i) go(i + 1); }, close: close, scroller: ch, hideNext: false, startSound: startSound,
         hold: function (msg) { var h = { msg: msg || 'TAKE YOUR TIME WITH THIS ONE', done: false }; holds.push(h); refresh(); return function () { if (h.done) return; h.done = true; refresh(); }; } };
       ch.appendChild(CH[chapters[n].type](chapters[n], ctx));
       /* a page taller than the screen holds Next until she has scrolled to the bottom */
@@ -498,6 +583,7 @@
       else timeOk = true;
       refresh();
       if (n === chapters.length - 1 && opts.onFinish) opts.onFinish();
+      pageSound(chapters[n]);
       stage.appendChild(ch);
       requestAnimationFrame(function () { requestAnimationFrame(function () { ch.classList.add('in'); }); });
       if (old) { old.classList.remove('in'); setTimeout(function () { old.remove(); }, 700); }
@@ -507,16 +593,150 @@
       nextB.textContent = n === chapters.length - 2 ? 'Last page' : 'Next';
       cur = ch;
       /* warm up the next chapter's files */
-      var nx = chapters[n + 1]; if (nx) [nx.video, nx.poster, nx.then, nx.now, nx.photo, nx.image].concat((nx.items || []).map(function (x) { return x.id; })).filter(Boolean).forEach(function (id) { asset(id).catch(function () { }); });
+      var nx = chapters[n + 1]; if (nx) [nx.video, nx.poster, nx.then, nx.now, nx.photo, nx.image, nx.sound].concat((nx.items || []).map(function (x) { return x.id; })).filter(Boolean).forEach(function (id) { asset(id).catch(function () { }); });
     }
     function key(e) { if (e.key === 'Escape') close(); else if (e.key === 'ArrowRight' && !ctx.hideNext) tryNext(); else if (e.key === 'ArrowLeft') go(i - 1); }
     box.querySelector('.bx-x').onclick = close;
-    back.onclick = function () { go(i - 1); };
+    back.onclick = function () { startSound(); go(i - 1); };
     nextB.onclick = tryNext;
     document.addEventListener('keydown', key);
     go(0);
     return { close: close };
   }
 
-  window.Birthday = { play: play, makeCard: makeCard };
+  /* ---------- pictures of pages ---------- */
+  var SILENT = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';
+  var NAMES = { seal: 'Opening', reveal: 'Birthday', thennow: 'Then and now', letter: 'The letter', verse: 'Verse', cards: 'Cards', secret: 'Newspaper', wall: 'Photo wall', voices: 'Voice notes', wishes: 'Wishes', candle: 'Candle', keepsake: 'Card to keep', end: 'Last page' };
+  var LIB = null;
+  function lib() {
+    if (window.modernScreenshot) return Promise.resolve(window.modernScreenshot);
+    if (LIB) return LIB;
+    LIB = new Promise(function (res, rej) {
+      var sc = document.createElement('script'); sc.src = 'assets/vendor/modern-screenshot.js';
+      sc.onload = function () { window.modernScreenshot ? res(window.modernScreenshot) : rej(new Error('picture tool missing')); };
+      sc.onerror = function () { LIB = null; rej(new Error('picture tool missing')); };
+      document.head.appendChild(sc);
+    });
+    return LIB;
+  }
+  function settle(ps, ms) { return Promise.race([Promise.all(ps.map(function (p) { return p.then(null, function () { }); })), new Promise(function (r) { setTimeout(r, ms); })]); }
+  function imagesReady(root, ms) {
+    var t0 = Date.now();
+    return new Promise(function (res) {
+      (function check() {
+        var imgs = [].slice.call(root.querySelectorAll('img')), ok = imgs.every(function (im) { return im.getAttribute('src') && im.complete; });
+        if (ok || Date.now() - t0 > ms) return res(); setTimeout(check, 120);
+      })();
+    });
+  }
+  /* a video becomes a still picture of one of its first frames */
+  function freezeVideos(root) {
+    return Promise.all([].slice.call(root.querySelectorAll('video')).map(function (v) {
+      return new Promise(function (res) {
+        if (!v.getAttribute('src')) { v.remove(); return res(); }
+        var done = false; function fin() { if (done) return; done = true; res(); }
+        function grab() {
+          try {
+            var cv = document.createElement('canvas'); cv.width = v.videoWidth || 720; cv.height = v.videoHeight || 900;
+            cv.getContext('2d').drawImage(v, 0, 0, cv.width, cv.height);
+            var im = new Image(); im.alt = ''; im.className = v.className; im.src = cv.toDataURL('image/jpeg', 0.9);
+            v.parentNode.replaceChild(im, v); im.onload = fin; im.onerror = fin;
+          } catch (e) { fin(); }
+        }
+        v.muted = true; v.preload = 'auto';
+        v.addEventListener('loadeddata', function () { try { v.currentTime = Math.min(0.6, (v.duration || 1) / 3); } catch (e) { grab(); } }, { once: true });
+        v.addEventListener('seeked', grab, { once: true });
+        v.addEventListener('error', fin, { once: true });
+        setTimeout(fin, 8000);
+        if (v.readyState >= 2) { try { v.currentTime = 0.6; } catch (e) { grab(); } } else v.load();
+      });
+    }));
+  }
+  function snapPages(man, asset, list, opts, onStep) {
+    opts = opts || {};
+    if (!document.getElementById('bx-css')) { var st = document.createElement('style'); st.id = 'bx-css'; st.textContent = CSS; document.head.appendChild(st); }
+    var chapters = (man.chapters || []).filter(function (c) { return CH[c.type]; });
+    var W = Math.max(360, Math.min(window.innerWidth || 430, 560)), out = [];
+    return lib().then(function (MS) {
+      return list.reduce(function (p, n, k) {
+        return p.then(function () {
+          if (onStep) onStep(k, list.length);
+          var c = chapters[n], pend = [], wrap = el('div', 'bx-snap');
+          wrap.style.width = W + 'px'; wrap.style.setProperty('--rvh', Math.round(W * 1.7) + 'px');
+          var sctx = { root: wrap, man: man, opts: { lastWish: opts.lastWish }, next: function () { }, close: function () { }, scroller: el('div'), hideNext: false, snap: true,
+            hold: function () { return function () { }; }, startSound: function () { },
+            asset: function (id) { var q = asset(id); pend.push(q); return q; } };
+          var node;
+          try { node = CH[c.type](c, sctx); } catch (e) { node = el('div', 'bx-mid', '<p class="bx-p">This page couldn’t be drawn.</p>'); }
+          wrap.appendChild(node);
+          var foot = el('div', 'bx-foot', esc((man.year ? man.year + ' · ' : '') + (NAMES[c.type] || '') + ' · ' + (n + 1) + ' / ' + chapters.length));
+          wrap.appendChild(foot);
+          document.body.appendChild(wrap);
+          return settle(pend, 15000).then(function () { return imagesReady(wrap, 12000); }).then(function () { return freezeVideos(wrap); })
+            .then(function () { return new Promise(function (r) { setTimeout(r, 250); }); })
+            .then(function () {
+              var h = wrap.scrollHeight, scale = Math.min(2, 15000 / h);
+              return MS.domToBlob(wrap, { scale: scale, backgroundColor: '#050505', type: 'image/jpeg', quality: 0.92, width: W, height: h });
+            }).then(function (blob) {
+              var nm = 'birthday-' + (man.year || 'letter') + '-' + String(n + 1).padStart(2, '0') + '-' + (NAMES[c.type] || c.type).toLowerCase().replace(/[^a-z0-9]+/g, '-') + '.jpg';
+              out.push({ name: nm, blob: blob, url: URL.createObjectURL(blob), page: n });
+              wrap.remove();
+            }, function (e) { wrap.remove(); throw e; });
+        });
+      }, Promise.resolve()).then(function () { return out; });
+    });
+  }
+  function savePages(man, asset, opts) {
+    opts = opts || {};
+    if (!document.getElementById('bx-css')) { var st = document.createElement('style'); st.id = 'bx-css'; st.textContent = CSS; document.head.appendChild(st); }
+    var chapters = (man.chapters || []).filter(function (c) { return CH[c.type]; });
+    var sh = el('div', 'bx-sheet'); sh.setAttribute('role', 'dialog'); sh.setAttribute('aria-modal', 'true'); sh.setAttribute('aria-label', 'Save pages as pictures');
+    var box = el('div', 'in'); sh.appendChild(box); document.body.appendChild(sh);
+    function closeSheet() { sh.remove(); }
+    sh.addEventListener('click', function (e) { if (e.target === sh) closeSheet(); });
+    function pick(preset) {
+      box.innerHTML = '<h3>Save as pictures</h3><p>Pick the pages you want. Each one is saved whole, so the letter comes out as one long picture.</p><div class="opts">' +
+        chapters.map(function (c, n) { var on = preset ? preset.indexOf(n) > -1 : true; return '<label class="pg"><input type="checkbox" value="' + n + '"' + (on ? ' checked' : '') + '>' + esc(NAMES[c.type] || c.type) + '<span>' + (n + 1) + '</span></label>'; }).join('') +
+        '</div><div class="row" style="justify-content:space-between"><button class="link" data-all>Select all</button><button class="link" data-none>Clear</button></div><div class="row" style="margin-top:10px"><button class="bx-b" data-cancel>Cancel</button><button class="bx-b gold" data-go></button></div>';
+      function count() { var n = box.querySelectorAll('input:checked').length; var g = box.querySelector('[data-go]'); g.textContent = n ? 'Save ' + n + (n === 1 ? ' picture' : ' pictures') : 'Pick a page'; g.disabled = !n; }
+      box.querySelectorAll('input').forEach(function (x) { x.onchange = count; });
+      box.querySelector('[data-all]').onclick = function () { box.querySelectorAll('input').forEach(function (x) { x.checked = true; }); count(); };
+      box.querySelector('[data-none]').onclick = function () { box.querySelectorAll('input').forEach(function (x) { x.checked = false; }); count(); };
+      box.querySelector('[data-cancel]').onclick = closeSheet;
+      box.querySelector('[data-go]').onclick = function () { make([].map.call(box.querySelectorAll('input:checked'), function (x) { return +x.value; })); };
+      count();
+    }
+    function first() {
+      if (opts.current == null || opts.current < 0) return pick();
+      box.innerHTML = '<h3>Save as pictures</h3><p>Pictures go to your phone, ready to keep or share.</p><div class="opts"><button class="bx-b gold" data-this>Save this page</button><button class="bx-b" data-pick>Choose pages…</button><button class="bx-b" data-cancel>Cancel</button></div>';
+      box.querySelector('[data-this]').onclick = function () { make([opts.current]); };
+      box.querySelector('[data-pick]').onclick = function () { pick(); };
+      box.querySelector('[data-cancel]').onclick = closeSheet;
+    }
+    function make(list) {
+      box.innerHTML = '<h3>Making your pictures</h3><p data-step>Getting ready…</p><div class="bar"><i></i></div>';
+      var stepEl = box.querySelector('[data-step]'), bar = box.querySelector('.bar i');
+      snapPages(man, asset, list, opts, function (k, t) { stepEl.textContent = 'Page ' + (k + 1) + ' of ' + t + '…'; bar.style.width = Math.round(k / t * 100) + '%'; })
+        .then(function (files) { done(files); })
+        .catch(function () { box.innerHTML = '<h3>That didn’t work</h3><p>The pictures couldn’t be made on this device. Try again, or try another browser.</p><div class="row"><button class="bx-b" data-cancel>Close</button></div>'; box.querySelector('[data-cancel]').onclick = closeSheet; });
+    }
+    function done(files) {
+      var shareable = false;
+      try { shareable = !!(navigator.canShare && navigator.canShare({ files: files.map(function (f) { return new File([f.blob], f.name, { type: 'image/jpeg' }); }) })); } catch (e) { }
+      box.innerHTML = '<h3>' + (files.length === 1 ? 'Your picture is ready' : 'Your ' + files.length + ' pictures are ready') + '</h3><p>' + (shareable ? 'Share them to your Photos, or download them.' : 'Download them to this device.') + '</p><div class="thumbs">' +
+        files.map(function (f) { return '<img alt="" src="' + f.url + '">'; }).join('') + '</div><div class="row">' + (shareable ? '<button class="bx-b gold" data-share>Save to Photos / share</button>' : '') +
+        '<button class="bx-b' + (shareable ? '' : ' gold') + '" data-dl>Download</button><button class="bx-b" data-cancel>Done</button></div>';
+      if (shareable) box.querySelector('[data-share]').onclick = function () {
+        navigator.share({ files: files.map(function (f) { return new File([f.blob], f.name, { type: 'image/jpeg' }); }) }).catch(function () { });
+      };
+      box.querySelector('[data-dl]').onclick = function () {
+        files.forEach(function (f, k) { setTimeout(function () { var a = document.createElement('a'); a.href = f.url; a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); }, k * 450); });
+      };
+      box.querySelector('[data-cancel]').onclick = closeSheet;
+    }
+    first();
+    return { close: closeSheet };
+  }
+
+  window.Birthday = { play: play, makeCard: makeCard, snapPages: snapPages, savePages: savePages };
 })();
